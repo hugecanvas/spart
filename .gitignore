@@ -1,0 +1,11 @@
+# 생성물·백업
+backup/
+dist/
+tools/preview/rounds/
+__pycache__/
+*.pyc
+# 시험 도면·시험 그림
+*.dwg
+/*.png
+# CADMAS 도움말에서 뽑은 대조 자료 (업체 DB - 외부 저장소에 올리지 않음)
+reference/
