@@ -31,7 +31,7 @@ MUTATIONS = [
     ('bolt-front-is-top', ['SPBolt'], 'SPBolt.lsp', '(defun BLT:DrawHexBolt (vt dims L full / dia pch s k e)\n  (setq dia (nth 0 dims)',
      '(defun BLT:DrawHexBolt (vt dims L full / dia pch s k e)\n  (setq vt (cond ((= vt "F") "T2") ((= vt "T2") "F") (T vt)))\n  (setq dia (nth 0 dims)',
      'hex bolt Front and Top branches exchanged'),
-    ('tee-side-is-section', ['SPPipe'], 'SPPipe.lsp', '((= vtype "S2") (PIPE:DrawTeePlan OD C OD C th))', '((= vtype "S2") (PIPE:DrawPipeSection OD th))',
+    ('tee-side-is-section', ['SPPipe'], 'SPPipe.lsp', '((= vtype "S2") (PIPE:DrawTeePlan OD C OD C th th))', '((= vtype "S2") (PIPE:DrawPipeSection OD th))',
      'tee Side draws the cross-section'),
     ('elbow-side-is-section', ['SPPipe'], 'SPPipe.lsp', '((= vtype "S2") (PIPE:DrawElbowPlan OD th C (if is45 45.0 90.0)))', '((= vtype "S2") (PIPE:DrawPipeSection OD th))',
      'elbow Side draws the cross-section'),

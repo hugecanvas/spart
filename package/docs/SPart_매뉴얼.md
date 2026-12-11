@@ -6,14 +6,16 @@ GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(
 
 > **v1.1 (2026-11-15 기준 최신판)** — 투상·ISO 오류 수정, CADMAS 대조 표 수정, **View Type 미리보기**,
 > 설치파일 `SPart_Setup.exe` 반영 (모듈별 판과 변경 내용은 §0)
+>
+> **2026-12-11 추가** — SPPIPE v3.5 : 관경을 고른 다음 **스케줄(관 두께)** 을 고름 (§3)
 
 ---
 
-## 0. 모듈 판 · 최근 변경 (2026-11-15 기준)
+## 0. 모듈 판 · 최근 변경 (2026-12-11 기준)
 
 | 모듈 | 판 | 최근 변경 |
 |---|---|---|
-| SPPIPE | v3.4 | 관이음 치수 KS/JIS 표값(캡 E, 동등 티 C, 축소티 M, 레듀서 H), 180° 엘보 정면도 아래 외곽선, 레듀서를 골라도 90° 엘보가 그려지던 오류, 관 두께 250A 6.4·300A 7.0(현행 KS D 3507), 미리보기 |
+| SPPIPE | v3.5 | **스케줄 선택(v3.5)** — 관경 → 스케줄(SPP / SCH20~160 / SCH5S~20S) 순서로 고름, 축소티 분기관 두께 = 분기관 호칭 두께. 그 전: 관이음 치수 KS/JIS 표값(캡 E, 동등 티 C, 축소티 M, 레듀서 H), 180° 엘보 정면도 아래 외곽선, 레듀서를 골라도 90° 엘보가 그려지던 오류, 관 두께 250A 6.4·300A 7.0(현행 KS D 3507), 미리보기 |
 | SPPROFILE | v1.6 | 미리보기 |
 | SPBOLT | v1.3 | 스프링와셔 M3/M4/M5 바깥지름 5.9/7.6/9.2 로 수정, 미리보기 + 안내 줄 |
 | SPTAP | v1.4 | 막힘구멍 118° 드릴 원뿔·불완전나사부, ISO 6410 표기, Rc 자동깊이 = ISO 7 기준길이, 미리보기 |
@@ -68,7 +70,7 @@ GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(
 
 ```
 [SPart] gcaddoc.lsp start
-SPPipe.lsp v3.4 로드 완료 - 명령어: SPPIPE (KS/JIS 관이음 치수, View Type 미리보기)
+SPPipe.lsp v3.5 로드 완료 - 명령어: SPPIPE (관경 -> 스케줄 선택, KS/JIS 관이음 치수, View Type 미리보기)
 SPProfile.lsp v1.6 로드 완료 - 명령어: SPPROFILE (형강류 + 각형강관 STKR, View Type 미리보기)
 SPBolt.lsp v1.3 로드 완료 - 명령어: SPBOLT (볼트/너트/와셔, View Type 미리보기)
 SPTap.lsp v1.4 로드 완료 - 명령어: SPTAP (나사 TAP류, View Type 미리보기)
@@ -150,25 +152,45 @@ SPart.lsp v1.1 로드 완료 - 명령어: SPART (통합 실행 메뉴)
                                   1-2-12. REDUCER (편심, ECCENTRIC)
 ```
 
-- 관이음 치수 기준은 **KS B 1541 / JIS B 2311**(ASME B16.9 와 섞지 않음), 관 OD·두께는 **현행 KS D 3507**(250A 6.4, 300A 7.0)
-- PIPE 선택 → Fitting 이면 세분류 선택
+- 관이음 치수 기준은 **KS B 1541 / JIS B 2311**(ASME B16.9 와 섞지 않음), 관 OD 와 SPP 두께는 **현행 KS D 3507**(250A 6.4, 300A 7.0)
+- PIPE 선택 → Fitting 이면 세분류 선택 → Standard Size List / Custom Dimension
+- **관경 → 스케줄 (v3.5)** : Standard Size List 에서 관경(호칭)을 고르면 그 관경에 있는 스케줄 목록이 나옵니다.
+  한 줄 = `스케줄   t 두께   규격` (예: 100A → `SPP   t 4.5   KS D 3507`, `SCH40   t 6   KS D 3562`, `SCH160   t 13.5   KS D 3564`)
+
+  | 스케줄 | 규격 | 호칭 |
+  |---|---|---|
+  | SPP | KS D 3507 (v3.4 까지의 두께) | 15A~300A 전부 |
+  | SCH20 / SCH30 | KS D 3562 (SPPS) | 50A~ / 200A~ |
+  | SCH40 · 60 · 80 | KS D 3562 | 15A~300A |
+  | SCH100 · 140 / SCH120 / SCH160 | KS D 3564 (SPPH) | 200A~ / 100A~ / 15A~ |
+  | SCH5S · 10S · 20S | KS D 3576 (STS) | 15A~300A |
+
+  - 175A·225A 는 스케줄 규격에 없어 SPP 만 나옴
+  - 관이음은 치수(F·H·C·E·M)는 그대로, **두께 t 만** 스케줄 값. 블록 이름에 스케줄이 붙음(`EL90L-50A-SCH80-SIDE`), SPP 는 붙지 않음(v3.4 와 같은 이름)
+  - 같은 도면 작업 중에는 마지막으로 고른 스케줄이 먼저 선택돼 있음 (목록에 없으면 SPP). 더블클릭 = OK
+  - Custom Dimension 은 스케줄 단계 없이 두께 t 를 직접 입력
 - 도면형태: PIPE/SLEEVE 는 Front·Section·Top + 길이(파이프만 직접입력, 슬리브는 규격 고정)
   / 엘보·티는 Front(끝단)·Side(굽은/분기 형상)·Section — 관이음류는 규격 치수로 고정, 길이 입력 없음
-- 축소 티는 본관 규격 → **그 본관의 KS/JIS 규격 분기관만** 순서로 선택 (예: 50A → 40A/32A/25A/20A)
-  (본관 목록에서 최소 규격 15A 는 분기관이 없어 제외됨)
+- 축소 티는 본관 규격 → **그 본관의 KS/JIS 규격 분기관만** → 스케줄 순서로 선택 (예: 50A → 40A/32A/25A/20A)
+  (본관 목록에서 최소 규격 15A 는 분기관이 없어 제외됨). 스케줄은 **두 호칭에 다 있는 것만** 나오고
+  두께가 둘 다 보임(`SCH40   t 6 / 3.9   KS D 3562` = 본관 / 분기관). 분기관 두께 = 분기관 호칭의 두께(v3.5)
 - **180° 엘보(리턴벤드)** : Front = 두 열림구 원 + 위·아래 외곽선 + 내경 은선(중심간격 2R) / Side = U자 굽은 평면 / Section = 관 단면.
   굽힘반지름은 90° 엘보 롱·숏 표값을 그대로 사용
 - **캡** : Section 은 비활성(Front = 원 / Side = 직관부 + 2:1 반타원 돔). E 는 KS/JIS 표값(용접단면 ~ 돔 끝 전체 길이),
   직접입력에서 0 이면 OD 가 가장 가까운 규격의 E
-- **레듀서(동심/편심)** : 대구경(20A~300A) → **그 대구경의 KS/JIS 소구경만** 2단계 선택.
+- **레듀서(동심/편심)** : 대구경(20A~300A) → **그 대구경의 KS/JIS 소구경만** → 스케줄(두 호칭에 다 있는 것) 3단계 선택.
   Front = 대구경측 단면 / Side = 테이퍼 외형 / Section = 소구경측 단면. 편심은 바닥면 평행(FOB) 형상.
   전체 길이 H 는 KS/JIS 표값(대구경으로 정해짐). 175A·225A 는 관이음 규격에 없어 직접입력으로.
   직접입력은 대/소구경 OD 2개만 입력, 두께는 표준표 보간으로 자동 산출
 - 직접입력 자동값(칸에 0) : 티·축소티 C, 축소티 M, 레듀서 H, 캡 E 는 OD 가 가장 가까운 표 규격 값, 엘보는 경험식
 
 **빠른 예시 — 100A 파이프 1m, 정면도**
-`SPPIPE` → PIPE → Standard Size List → `100A` 더블클릭 → Front → 길이 `1000` (미리보기 확인) → OK →
-도면에서 위치 클릭 → 축척/회전 Enter(기본값)
+`SPPIPE` → PIPE → Standard Size List → `100A` 더블클릭 → `SPP` 더블클릭 → Front → 길이 `1000` (미리보기 확인) → OK →
+도면에서 위치 클릭 → 축척/회전 Enter(기본값) → 블록 `PIPE-100A-F-L1000`
+
+**예시 — 50A SCH80 90° 롱 엘보, 측면도**
+`SPPIPE` → PIPE Fitting → 90 Elbow Long Radius → Standard Size List → `50A` 더블클릭 → `SCH80` 더블클릭 → Side → OK →
+위치 클릭 → Enter → 블록 `EL90L-50A-SCH80-SIDE` (t 5.5, F 76.2)
 
 ## 4. SPPROFILE — 형강류
 
@@ -287,7 +309,7 @@ SPart.lsp v1.1 로드 완료 - 명령어: SPART (통합 실행 메뉴)
 | 파일 | 내용 |
 |---|---|
 | `README_SPart.md` | 개발자용 — 모듈 구성, 함수/변수 접두사, 공통 규칙, 미리보기 구조 |
-| `README_SPPipe.md`(v3.3) / `README_SPProfile.md`(v1.5) / `README_SPBolt.md`(v1.2) / `README_SPTap.md`(v1.3) | 배관·형강·볼트·TAP 모듈 상세(규격 데이터 출처, 도면형태 세부, 색상, 변경 이력) |
+| `README_SPPipe.md`(v3.5) / `README_SPProfile.md`(v1.5) / `README_SPBolt.md`(v1.2) / `README_SPTap.md`(v1.3) | 배관·형강·볼트·TAP 모듈 상세(규격 데이터 출처, 도면형태 세부, 색상, 변경 이력) |
 | `README_SPGear.md`(v1.2) / `README_SPSprocket.md`(v1.2) / `README_SPBearing.md`(v3.6) / `README_SPChain.md`(v1.2) | 기어·스프로킷·베어링·체인 모듈 상세 |
 | `README_Install.md` | 설치·제거 스크립트 구조, exe 만들기, 새 모듈 추가 방법 |
 | `SPart_사용매뉴얼.pptx` | 이 매뉴얼의 슬라이드판(화면 재현 포함) |

@@ -1,6 +1,7 @@
 //------------------------------------------------------------
-// SPPipe.dcl v2 - Dialogs for SPPIPE command (SPPipe.lsp)
-// Piping only : PIPE / PIPE FITTING (7 sub-types)
+// SPPipe.dcl v3.5 - Dialogs for SPPIPE command (SPPipe.lsp)
+// Piping only : PIPE / PIPE FITTING (12 sub-types)
+// v3.5 : pipe_schlist (schedule list after the size list)
 // All dialog names start with "pipe_" (no clash with future stl_ / blt_ modules)
 //------------------------------------------------------------
 
@@ -75,6 +76,22 @@ pipe_stdlist : dialog {
     label = "Available Sizes (mm)";
     width = 55;
     height = 18;
+    multiple_select = false;
+  }
+  spacer;
+  pipe_okcancel;
+}
+
+// ---- Schedule (wall thickness) list : after the size list, v3.5 (double-click = OK) ----
+// title up to 61 characters : "Reducing Tee  3/3 : SCHEDULE  (300A x 250A, t = run / branch)"
+pipe_schlist : dialog {
+  label = "SPPIPE - Select Schedule (Wall Thickness)";
+  : text { key = "title"; width = 64; }
+  : list_box {
+    key = "schlist";
+    label = "Available Schedules  (t = wall thickness, mm)";
+    width = 55;
+    height = 14;
     multiple_select = false;
   }
   spacer;

@@ -1,5 +1,5 @@
 ;;; ============================================================
-;;; SPPipe.lsp  v3.4 - 배관류(PIPE / PIPE 이음) 표준부품 블록 생성기
+;;; SPPipe.lsp  v3.5 - 배관류(PIPE / PIPE 이음) 표준부품 블록 생성기
 ;;; GstarCAD Mechanical 2026
 ;;;
 ;;; 명령어 : SPPIPE
@@ -39,6 +39,14 @@
 ;;; v3.3 (2026-11-15)
 ;;;   v3.4 (2026-11-17) 은선·중심선을 대시 조각 대신 레이어 03_HIDDEN/02_CENTER 위 한 줄로 작도 (색·선종류 ByLayer, 선종류 축척 0.03)
 ;;;   - View Type 대화상자 미리보기 (관·관이음 대화상자, SPPreview.lsp). 관이음은 안내 줄로 뷰별 모양 설명
+;;;
+;;; v3.5 (2026-12-11)
+;;;   - 스케줄(관 두께) 선택 : 표준 목록에서 관경(호칭)을 고른 다음 스케줄을 고름 (관·슬리브·관이음 전부)
+;;;     SPP(KS D 3507, v3.4 까지의 두께) / SCH20~80(KS D 3562) / SCH100~160(KS D 3564) / SCH5S~20S(KS D 3576 STS)
+;;;     레듀서·축소티는 두 호칭을 고른 뒤, 두 호칭에 모두 있는 스케줄만 목록에 나옴
+;;;   - 관이음 치수(F·H·C·E·M)는 스케줄과 관계없이 KS B 1541 / JIS B 2311 표값 그대로, 두께 t 만 바뀜
+;;;   - 블록 이름 : SPP 는 v3.4 이름 그대로, 스케줄이면 호칭 뒤에 붙임 (PIPE-50A-SCH40-F-L1000, EL90L-50A-SCH80-SIDE)
+;;;   - 축소티 분기관 두께 = 분기관 호칭의 두께 (v3.4 까지는 본관 두께를 분기관에도 썼음)
 ;;; ============================================================
 
 (vl-load-com)
@@ -197,6 +205,42 @@
    ("200A" ("150A" 168.3) ("125A" 161.9) ("100A" 155.6) ("90A" 152.4))
    ("250A" ("200A" 203.2) ("150A" 193.7) ("125A" 190.5) ("100A" 184.2))
    ("300A" ("250A" 241.3) ("200A" 228.6) ("150A" 219.1) ("125A" 215.9))
+  )
+)
+
+;; 스케줄(관 두께) - v3.5 : 관경을 고른 다음 스케줄을 고르면 관·관이음을 그 두께로 그림
+;;   OD 는 호칭별 *PIPE-DATA* 그대로 (KS D 3507 / 3562 / 3564 / 3576 의 A 호칭 외경이 같음)
+;;   SCH20~80   : KS D 3562 압력 배관용 탄소 강관(SPPS) = JIS G 3454 (STPG)
+;;   SCH100~160 : KS D 3564 고압 배관용 탄소 강관(SPPH) = JIS G 3455. KS D 3570(SPHT) 도 같은 값
+;;   SCH5S~20S  : KS D 3576 배관용 스테인리스 강관 = JIS G 3459. STS 의 SCH40·80·120·160 은 위 탄소강 값과 같음
+;;   CADMAS 표준부품 도움말의 STPG(KS D 3562-89)·STPT 표와 스테인리스 관이음 두께 표에서 옮김 (v3.5 대조)
+;;   SCH10 은 KS D 3562 에서 350A 부터라 이 표(15A~300A)에 없음. 175A·225A 는 스케줄 규격에 없는 호칭 -> SPP 만
+;;   관이음은 이어지는 관과 같은 스케줄 두께로 그림 (KS B 1541 / JIS B 2312 관이음 두께 = 관 두께)
+;; 열 이름과 목록에 함께 보이는 규격 : (스케줄 . 규격)
+(setq *PIPE-SCH-COLS*
+ '(("SCH20" . "KS D 3562")  ("SCH30" . "KS D 3562")  ("SCH40" . "KS D 3562")  ("SCH60" . "KS D 3562")
+   ("SCH80" . "KS D 3562")  ("SCH100" . "KS D 3564") ("SCH120" . "KS D 3564") ("SCH140" . "KS D 3564")
+   ("SCH160" . "KS D 3564") ("SCH5S" . "KS D 3576 STS") ("SCH10S" . "KS D 3576 STS") ("SCH20S" . "KS D 3576 STS"))
+)
+;; (호칭 t...) : t 순서 = *PIPE-SCH-COLS*, 0 = 그 호칭에 없는 스케줄
+(setq *PIPE-SCHEDULE*
+ '(
+   ;; 호칭  SCH20 SCH30 SCH40 SCH60 SCH80 SCH100 SCH120 SCH140 SCH160  SCH5S SCH10S SCH20S
+   ("15A"   0     0     2.8   3.2   3.7   0      0      0      4.7     1.65  2.1    2.5)
+   ("20A"   0     0     2.9   3.4   3.9   0      0      0      5.5     1.65  2.1    2.5)
+   ("25A"   0     0     3.4   3.9   4.5   0      0      0      6.4     1.65  2.8    3.0)
+   ("32A"   0     0     3.6   4.5   4.9   0      0      0      6.4     1.65  2.8    3.0)
+   ("40A"   0     0     3.7   4.5   5.1   0      0      0      7.1     1.65  2.8    3.0)
+   ("50A"   3.2   0     3.9   4.9   5.5   0      0      0      8.7     1.65  2.8    3.5)
+   ("65A"   4.5   0     5.2   6.0   7.0   0      0      0      9.5     2.1   3.0    3.5)
+   ("80A"   4.5   0     5.5   6.6   7.6   0      0      0      11.1    2.1   3.0    4.0)
+   ("90A"   4.5   0     5.7   7.0   8.1   0      0      0      12.7    2.1   3.0    4.0)
+   ("100A"  4.9   0     6.0   7.1   8.6   0      11.1   0      13.5    2.1   3.0    4.0)
+   ("125A"  5.1   0     6.6   8.1   9.5   0      12.7   0      15.9    2.8   3.4    5.0)
+   ("150A"  5.5   0     7.1   9.3   11.0  0      14.3   0      18.2    2.8   3.4    5.0)
+   ("200A"  6.4   7.0   8.2   10.3  12.7  15.1   18.2   20.6   23.0    2.8   4.0    6.5)
+   ("250A"  6.4   7.8   9.3   12.7  15.1  18.2   21.4   25.4   28.6    3.4   4.0    6.5)
+   ("300A"  6.4   8.4   10.3  14.3  17.4  21.4   25.4   28.6   33.3    4.0   4.5    6.5)
   )
 )
 
@@ -534,9 +578,10 @@
 )
 
 ;; 티 측면(T자 형상) : 본관 가로, 분기관 위쪽, 원점 = 본관/분기관 축 교점
-(defun PIPE:DrawTeePlan (ODrun Crun ODbr M th / ro rb ri rbi)
+;; th = 본관 두께, thb = 분기관 두께 (v3.5 : 축소티는 분기관 호칭의 두께. nil 이면 본관 두께)
+(defun PIPE:DrawTeePlan (ODrun Crun ODbr M th thb / ro rb ri rbi)
   (setq ro (/ ODrun 2.0) rb (/ ODbr 2.0))
-  (setq ri (- ro th) rbi (- rb th))
+  (setq ri (- ro th) rbi (- rb (if thb thb th)))
   (entmake
     (PIPE:MakeLWPoly
       (list
@@ -676,14 +721,15 @@
     ((= ptype "TE")
      (cond
        ((= vtype "F")  (PIPE:DrawTeeFront OD C OD))
-       ((= vtype "S2") (PIPE:DrawTeePlan OD C OD C th))
+       ((= vtype "S2") (PIPE:DrawTeePlan OD C OD C th th))
        (T (PIPE:DrawPipeSection OD th))
      )
     )
+    ;; 축소티 dims = (본관OD 본관t C 분기OD M 분기t) - 분기t 는 표준 목록에서만 (직접입력은 5개, 분기t = 본관t)
     ((= ptype "RT")
      (cond
        ((= vtype "F")  (PIPE:DrawTeeFront OD C (nth 3 dims)))
-       ((= vtype "S2") (PIPE:DrawTeePlan OD C (nth 3 dims) (nth 4 dims) th))
+       ((= vtype "S2") (PIPE:DrawTeePlan OD C (nth 3 dims) (nth 4 dims) th (nth 5 dims)))
        (T (PIPE:DrawPipeSection OD th))
      )
     )
@@ -798,6 +844,7 @@
 ;; ------------------------------------------------------------
 
 (setq PIPE:Tmp nil PIPE:CurrentKeys nil PIPE:CurPtype nil PIPE:CurFixL nil PIPE:Col4 "C")
+;; *PIPE-LASTSCH* : 마지막으로 고른 스케줄 이름 (PIPE:RunSchDialog 가 기억, 처음엔 nil -> 목록 첫 줄 SPP)
 
 (defun PIPE:GetDCLPath (fname)
   (cond ((findfile fname)) ((findfile (strcat *PIPE-FOLDER* fname))))
@@ -847,11 +894,11 @@
   result
 )
 
-;; 목록 표시용 문자열 : "100A   OD 114.3   t 4.5   C 152.4"
+;; 관경 목록 표시용 문자열 : "100A   OD 114.3   C 152.4"
+;; (v3.5 : 두께 t 는 다음 스케줄 목록에서 고르므로 관경 목록에는 넣지 않음)
 (defun PIPE:RowLabel (row)
   (strcat (car row)
           "   OD " (PIPE:Num->Str (nth 1 row))
-          "   t " (PIPE:Num->Str (nth 2 row))
           (if (nth 3 row) (strcat "   " PIPE:Col4 " " (PIPE:Num->Str (nth 3 row))) ""))
 )
 
@@ -871,6 +918,78 @@
       (if (= stat 1)
         (setq result (nth (atoi (if (and PIPE:Tmp (/= PIPE:Tmp "")) PIPE:Tmp "0")) tbl))
       )
+    )
+  )
+  result
+)
+
+;; ---- 스케줄 (v3.5) ----
+;; 호칭 nm 의 스케줄 sch 관 두께. "SPP" = *PIPE-DATA* (KS D 3507). 그 호칭에 없는 스케줄이면 nil
+(defun PIPE:SchT (nm sch / row i th)
+  (if (= sch "SPP")
+    (nth 2 (assoc nm *PIPE-DATA*))
+    (progn
+      (setq row (cdr (assoc nm *PIPE-SCHEDULE*)) i 0)
+      (foreach c *PIPE-SCH-COLS*
+        (if (and (= (car c) sch) (nth i row) (> (nth i row) 0)) (setq th (nth i row)))
+        (setq i (1+ i))
+      )
+      th
+    )
+  )
+)
+
+;; 스케줄 목록 : 호칭 목록 names 모두에 있는 스케줄만, 맨 앞은 SPP. 행 = (스케줄 (호칭별 두께 ...) 규격)
+(defun PIPE:SchRows (names / out ths)
+  (foreach c (cons (cons "SPP" "KS D 3507") *PIPE-SCH-COLS*)
+    (setq ths (mapcar '(lambda (nm) (PIPE:SchT nm (car c))) names))
+    (if (not (member nil ths)) (setq out (cons (list (car c) ths (cdr c)) out)))
+  )
+  (reverse out)
+)
+
+;; 스케줄 목록 표시용 문자열 : "SCH40   t 3.9   KS D 3562", 두 호칭이면 "SCH40   t 6 / 3.9   KS D 3562"
+(defun PIPE:SchLabel (row / s)
+  (setq s "")
+  (foreach th (cadr row)
+    (setq s (strcat s (if (= s "") "" " / ") (PIPE:Num->Str th)))
+  )
+  (strcat (car row) "   t " s "   " (caddr row))
+)
+
+;; 블록 이름에 쓰는 규격 이름 : SPP 는 호칭 그대로 (v3.4 까지의 블록 이름과 같음), 스케줄이면 "50A-SCH40"
+(defun PIPE:SchName (nm schrow)
+  (if (= (car schrow) "SPP") nm (strcat nm "-" (car schrow)))
+)
+
+;; 스케줄 목록 대화상자 (더블클릭 = OK). 결과 = PIPE:SchRows 의 행 하나
+;; 처음 선택 = 이번 작업에서 마지막으로 고른 스케줄 (이 목록에 있으면), 없으면 SPP
+;; 옛 SPPipe.dcl(v3.4, pipe_schlist 없음)이면 SPP 로 진행 (v3.4 와 같은 두께)
+(defun PIPE:RunSchDialog (dclid names title / rows i def stat result)
+  (setq PIPE:Tmp nil rows (PIPE:SchRows names) i 0 def 0)
+  (foreach r rows
+    (if (= (car r) *PIPE-LASTSCH*) (setq def i))
+    (setq i (1+ i))
+  )
+  (if (new_dialog "pipe_schlist" dclid)
+    (progn
+      (set_tile "title" title)
+      (start_list "schlist")
+      (mapcar 'add_list (mapcar 'PIPE:SchLabel rows))
+      (end_list)
+      (set_tile "schlist" (itoa def))
+      (action_tile "schlist" "(if (= $reason 4) (progn (setq PIPE:Tmp $value) (done_dialog 1)))")
+      (action_tile "accept" "(setq PIPE:Tmp (get_tile \"schlist\"))(done_dialog 1)")
+      (action_tile "cancel" "(done_dialog 0)")
+      (setq stat (start_dialog))
+      (if (= stat 1)
+        (setq result (nth (atoi (if (and PIPE:Tmp (/= PIPE:Tmp "")) PIPE:Tmp (itoa def))) rows)
+              *PIPE-LASTSCH* (car result))
+      )
+    )
+    (progn
+      (princ "\n[SPPIPE] 스케줄 대화상자(pipe_schlist)가 없는 옛 SPPipe.dcl 입니다. SPP 두께로 그립니다 (SPPipe.dcl 을 v3.5 로 바꾸세요).")
+      (setq result (car rows))
     )
   )
   result
@@ -1064,24 +1183,25 @@
 ;; 6. 치수 수집 / 메인 흐름
 ;; ------------------------------------------------------------
 
-;; (규격표 제목 직접입력계수a 직접입력계수b)  ->  직접입력 자동 CtE = a*OD + b
+;; (규격표 관경목록제목 직접입력계수a 직접입력계수b 짧은이름)  ->  직접입력 자동 CtE = a*OD + b
+;; 관경 목록(1/2) 다음에 스케줄 목록(2/2, 제목 = 짧은이름 + 호칭)이 나옴 (v3.5)
 (defun PIPE:TypeInfo (ptype)
   (cond
-    ((= ptype "P")  (list *PIPE-DATA* "Pipe - KS D 3507" nil nil))
-    ((= ptype "SL") (list *PIPE-SLEEVE* "Weld Sleeve - OD/t KS D 3507, L = sleeve length" nil nil))
-    ((= ptype "EL90L") (list *PIPE-ELBOW-90LR* "90 Elbow Long - KS/JIS (C = F)" 1.5 0.0))
-    ((= ptype "EL90S") (list *PIPE-ELBOW-90SR* "90 Elbow Short - KS/JIS (C = F)" 1.0 0.0))
-    ((= ptype "EL45L") (list *PIPE-ELBOW-45LR* "45 Elbow Long - KS/JIS (C = H)" 0.6213 0.0))
-    ((= ptype "EL45S") (list *PIPE-ELBOW-45SR* "45 Elbow Short - approx. R = 1.0D (C = H)" 0.4142 0.0))
-    ((= ptype "EL180L") (list *PIPE-ELBOW-90LR* "180 Elbow(Return Bend) Long - reuse 90 Elbow LR bend radius R" 1.5 0.0))
-    ((= ptype "EL180S") (list *PIPE-ELBOW-90SR* "180 Elbow(Return Bend) Short - reuse 90 Elbow SR bend radius R" 1.0 0.0))
+    ((= ptype "P")  (list *PIPE-DATA* "Pipe  1/2 : SIZE  (OD: KS D 3507/3562/3564/3576)" nil nil "Pipe"))
+    ((= ptype "SL") (list *PIPE-SLEEVE* "Weld Sleeve  1/2 : SIZE  (L = sleeve length)" nil nil "Weld Sleeve"))
+    ((= ptype "EL90L") (list *PIPE-ELBOW-90LR* "90 Elbow Long  1/2 : SIZE - KS/JIS  (C = F)" 1.5 0.0 "90 Elbow Long"))
+    ((= ptype "EL90S") (list *PIPE-ELBOW-90SR* "90 Elbow Short  1/2 : SIZE - KS/JIS  (C = F)" 1.0 0.0 "90 Elbow Short"))
+    ((= ptype "EL45L") (list *PIPE-ELBOW-45LR* "45 Elbow Long  1/2 : SIZE - KS/JIS  (C = H)" 0.6213 0.0 "45 Elbow Long"))
+    ((= ptype "EL45S") (list *PIPE-ELBOW-45SR* "45 Elbow Short  1/2 : SIZE - approx. R=1.0D  (C = H)" 0.4142 0.0 "45 Elbow Short"))
+    ((= ptype "EL180L") (list *PIPE-ELBOW-90LR* "180 Elbow Long  1/2 : SIZE  (R = 90 Elbow LR)" 1.5 0.0 "180 Elbow Long"))
+    ((= ptype "EL180S") (list *PIPE-ELBOW-90SR* "180 Elbow Short  1/2 : SIZE  (R = 90 Elbow SR)" 1.0 0.0 "180 Elbow Short"))
     ;; 캡 직접입력 자동 E 는 계수식이 아니라 PIPE:ApproxCapE (가장 가까운 표 규격)
-    ((= ptype "CAP") (list *PIPE-CAP* "Cap - KS/JIS (E = overall length)" nil nil))
-    ;; 레듀서·축소티는 GatherDims 에서 전용 표(*PIPE-REDUCER* / *PIPE-TEE-REDUCING*)로 2단계 선택
-    ((= ptype "RED")  (list *PIPE-DATA* "Reducer(Concentric) - KS/JIS (H = overall length)" nil nil))
-    ((= ptype "ERED") (list *PIPE-DATA* "Reducer(Eccentric) - KS/JIS (H = overall length)" nil nil))
+    ((= ptype "CAP") (list *PIPE-CAP* "Cap  1/2 : SIZE - KS/JIS  (E = overall length)" nil nil "Cap"))
+    ;; 레듀서·축소티는 GatherDims 에서 전용 표(*PIPE-REDUCER* / *PIPE-TEE-REDUCING*)로 3단계 선택 (두 호칭 + 스케줄)
+    ((= ptype "RED")  (list *PIPE-DATA* "Reducer(Concentric) - KS/JIS (H = overall length)" nil nil "Reducer"))
+    ((= ptype "ERED") (list *PIPE-DATA* "Reducer(Eccentric) - KS/JIS (H = overall length)" nil nil "Reducer"))
     ;; 티 직접입력 자동 C 는 계수식이 아니라 PIPE:ApproxTeeC (가장 가까운 표 규격). v3.0 까지 0.757*OD+8.9
-    (T (list *PIPE-TEE-EQUAL* "Tee - KS/JIS (C)" nil nil))
+    (T (list *PIPE-TEE-EQUAL* "Equal Tee  1/2 : SIZE - KS/JIS  (C)" nil nil "Equal Tee"))
   )
 )
 
@@ -1186,23 +1306,25 @@
   (* (nth 3 (car nr)) (cadr nr))
 )
 
-(defun PIPE:GatherDims (dclid ptype imode / info row br c OD th X cm th2 name dims)
+(defun PIPE:GatherDims (dclid ptype imode / info row br c OD th X cm th2 name dims sch)
   (setq info (PIPE:TypeInfo ptype))
   (setq PIPE:Col4 (cond ((= ptype "SL") "L") ((member ptype (list "EL180L" "EL180S")) "R") ((= ptype "CAP") "E")
                         ((member ptype (list "RED" "ERED")) "H") (T "C")))
   (cond
-    ;; 축소티 - 표준 : 본관 -> 그 본관의 KS/JIS 분기관 (*PIPE-TEE-REDUCING*)
-    ;; dims = (본관OD 본관t C 분기OD M)
+    ;; 축소티 - 표준 : 본관 -> 그 본관의 KS/JIS 분기관 (*PIPE-TEE-REDUCING*) -> 스케줄 (두 호칭에 모두 있는 것)
+    ;; dims = (본관OD 본관t C 분기OD M 분기t)   t = 고른 스케줄의 호칭별 두께 (v3.5)
     ((and (= ptype "RT") (= imode "S"))
-     (setq row (PIPE:RunListDialog dclid (PIPE:TeeRunRows) "Reducing Tee  1/2 : RUN size - KS/JIS"))
+     (setq row (PIPE:RunListDialog dclid (PIPE:TeeRunRows) "Reducing Tee  1/3 : RUN size - KS/JIS"))
      (if row
        (progn
          (setq PIPE:Col4 "M")
          (setq br (PIPE:RunListDialog dclid (PIPE:TeeBranchRows (car row))
-                    (strcat "Reducing Tee  2/2 : BRANCH size  (Run " (car row) ", C " (PIPE:Num->Str (nth 3 row)) ")")))
-         (if br
-           (setq name (strcat (car row) "x" (car br))
-                 dims (list (nth 1 row) (nth 2 row) (nth 3 row) (nth 1 br) (nth 3 br)))
+                    (strcat "Reducing Tee  2/3 : BRANCH size  (Run " (car row) ", C " (PIPE:Num->Str (nth 3 row)) ")")))
+         (if (and br
+                  (setq sch (PIPE:RunSchDialog dclid (list (car row) (car br))
+                              (strcat "Reducing Tee  3/3 : SCHEDULE  (" (car row) " x " (car br) ", t = run / branch)"))))
+           (setq name (PIPE:SchName (strcat (car row) "x" (car br)) sch)
+                 dims (list (nth 1 row) (car (cadr sch)) (nth 3 row) (nth 1 br) (nth 3 br) (cadr (cadr sch))))
          )
        )
      )
@@ -1218,17 +1340,19 @@
        )
      )
     )
-    ;; 레듀서(동심/편심) - 표준 : 대구경 -> 그 대구경의 KS/JIS 소구경 (*PIPE-REDUCER*)
-    ;; dims = (OD1 t1 OD2 t2 H)
+    ;; 레듀서(동심/편심) - 표준 : 대구경 -> 그 대구경의 KS/JIS 소구경 (*PIPE-REDUCER*) -> 스케줄 (두 호칭에 모두 있는 것)
+    ;; dims = (OD1 t1 OD2 t2 H)   t1·t2 = 고른 스케줄의 대·소구경 두께 (v3.5)
     ((and (member ptype (list "RED" "ERED")) (= imode "S"))
-     (setq row (PIPE:RunListDialog dclid (PIPE:ReducerLargeRows) "Reducer  1/2 : LARGE size - KS/JIS"))
+     (setq row (PIPE:RunListDialog dclid (PIPE:ReducerLargeRows) "Reducer  1/3 : LARGE size - KS/JIS"))
      (if row
        (progn
          (setq br (PIPE:RunListDialog dclid (PIPE:ReducerSmallRows (car row))
-                    (strcat "Reducer  2/2 : SMALL size  (Large " (car row) ", H " (PIPE:Num->Str (nth 3 row)) ")")))
-         (if br
-           (setq name (strcat (car row) "x" (car br))
-                 dims (list (nth 1 row) (nth 2 row) (nth 1 br) (nth 2 br) (nth 3 row)))
+                    (strcat "Reducer  2/3 : SMALL size  (Large " (car row) ", H " (PIPE:Num->Str (nth 3 row)) ")")))
+         (if (and br
+                  (setq sch (PIPE:RunSchDialog dclid (list (car row) (car br))
+                              (strcat "Reducer  3/3 : SCHEDULE  (" (car row) " x " (car br) ", t = large / small)"))))
+           (setq name (PIPE:SchName (strcat (car row) "x" (car br)) sch)
+                 dims (list (nth 1 row) (car (cadr sch)) (nth 1 br) (cadr (cadr sch)) (nth 3 row)))
          )
        )
      )
@@ -1244,10 +1368,14 @@
        )
      )
     )
-    ;; 그 외 - 표준 목록
+    ;; 그 외 - 표준 목록 : 관경(호칭) -> 스케줄 (v3.5)
+    ;; dims = 표의 (OD t ...) 에서 t 만 고른 스케줄의 두께로 (관 (OD t), 슬리브 (OD t L), 관이음 (OD t C))
     ((= imode "S")
-     (if (setq row (PIPE:RunListDialog dclid (nth 0 info) (nth 1 info)))
-       (setq name (car row) dims (cdr row))
+     (if (and (setq row (PIPE:RunListDialog dclid (nth 0 info) (nth 1 info)))
+              (setq sch (PIPE:RunSchDialog dclid (list (car row))
+                          (strcat (nth 4 info) "  2/2 : SCHEDULE  (" (car row) ", OD " (PIPE:Num->Str (nth 1 row)) ")"))))
+       (setq name (PIPE:SchName (car row) sch)
+             dims (cons (nth 1 row) (cons (car (cadr sch)) (cdr (cddr row)))))
      )
     )
     ;; 그 외 - 직접입력
@@ -1365,5 +1493,5 @@
   (princ)
 )
 
-(princ "\nSPPipe.lsp v3.4 로드 완료 - 명령어: SPPIPE (KS/JIS 관이음 치수, View Type 미리보기)")
+(princ "\nSPPipe.lsp v3.5 로드 완료 - 명령어: SPPIPE (관경 -> 스케줄 선택, KS/JIS 관이음 치수, View Type 미리보기)")
 (princ)

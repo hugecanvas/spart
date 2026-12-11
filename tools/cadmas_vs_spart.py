@@ -114,6 +114,38 @@ teq = {r[0]: r[3] for r in P.g['*pipe-tee-equal*']}
 ours = {f'{r[0]}x{b[0]}': (teq[r[0]], b[1]) for r in P.g['*pipe-tee-reducing*'] for b in r[1:]}
 compare('SPPipe 축소티 C·M (조합 포함)', ours, rt, ['C', 'M'], note=f'CADMAS 300A 이하 조합 {sum(1 for k in rt if int(k.split("A")[0]) <= 300)}개')
 
+# ---- v3.5 스케줄 두께 (*PIPE-SCHEDULE*, 열 = *PIPE-SCH-COLS*, 0 = 없음) ----
+cols = [c.a for c in P.g['*pipe-sch-cols*']]
+sch_ours = {f'{r[0]} {c}': (v,) for r in P.g['*pipe-schedule*'] for c, v in zip(cols, r[1:]) if v}
+def sch_table(rel, ti, colmap):
+    """{'15A SCH40': (t,)} from a CADMAS table; colmap = {schedule: column of t}"""
+    d = {}; od = {}
+    for r in tables(rel)[ti]:
+        if r and re.fullmatch(r'\d+', r[0]) and int(r[0]) <= 300:
+            od[r[0] + 'A'] = num(r[2])
+            for s, ci in colmap.items():
+                if ci < len(r) and num(r[ci]) is not None: d[f'{r[0]}A {s}'] = (num(r[ci]),)
+    return d, od
+stpg, stpg_od = sch_table('L21000/PIP-S.htm', 2, {'SCH10': 3, 'SCH20': 5, 'SCH30': 7, 'SCH40': 9, 'SCH60': 11, 'SCH80': 13})
+stpt, _ = sch_table('L21000/PIP-STPT.htm', 4, {'SCH80': 3, 'SCH100': 5, 'SCH120': 7, 'SCH140': 9, 'SCH160': 11})
+sts, _ = sch_table('L21000/ELB-2.htm', 1, {'SCH5S': 4, 'SCH10S': 6, 'SCH20S': 8, 'SCH40': 10, 'SCH80': 12, 'SCH120': 14, 'SCH160': 16})
+elb1, _ = sch_table('L21000/ELB-1.htm', 1, {'SCH40': 4, 'SCH80': 6, 'SCH120': 8, 'SCH160': 10})
+theirs = dict(stpg); theirs.update({k: v for k, v in stpt.items() if not k.endswith(' SCH80')})
+theirs.update({k: v for k, v in sts.items() if k.split()[1] in ('SCH5S', 'SCH10S', 'SCH20S')})
+compare('SPPipe 스케줄 두께 (*PIPE-SCHEDULE*) vs CADMAS STPG(KS D 3562)·STPT(SCH100~160)·STS 관이음(5S~20S)', sch_ours, theirs, ['t'])
+# 반대 방향 : CADMAS 300A 이하에 있는데 SPart 표에 빠진 칸
+lost = sorted(k for k in theirs if k not in sch_ours and int(k.split('A')[0]) in {int(r[0][:-1]) for r in P.g['*pipe-schedule*']})
+say(f'## SPPipe 스케줄 - CADMAS 에 있는데 SPart 표에 없는 칸 {len(lost)}' + (f' : {lost}' if lost else ''))
+summary.append(('SPPipe 스케줄 - CADMAS 에만 있는 칸', 0, len(lost), 0))
+# 외경 : 스케줄 관(STPG) 외경 = SPart *PIPE-DATA* 외경 (스케줄이 바꾸는 것은 두께뿐)
+compare('SPPipe 스케줄 관 외경 vs STPG 외경', {r[0]: (r[1],) for r in P.g['*pipe-data*'] if r[0] in stpg_od}, {k: (v,) for k, v in stpg_od.items()}, ['OD'])
+# 설계 근거 확인 : STPG·STPT 의 SCH80 이 같은지, STS SCH40~160 = 탄소강 값인지, 관이음 두께 = 관 두께인지
+compare('CADMAS STPG SCH80 = STPT SCH80', {k: v for k, v in stpg.items() if k.endswith(' SCH80')}, stpt, ['t'])
+compare('CADMAS STS 관이음 SCH40~160 = SPart 스케줄 (탄소강) 두께', {k: v for k, v in sch_ours.items() if k.split()[1] in ('SCH40', 'SCH80', 'SCH120', 'SCH160')},
+        {k: v for k, v in sts.items() if k.split()[1] in ('SCH40', 'SCH80', 'SCH120', 'SCH160')}, ['t'], note='CADMAS 에 없음 = STS 관이음 표가 비운 칸')
+compare('CADMAS 탄소강 관이음(JIS B 2312) 두께 = SPart 스케줄 관 두께', {k: v for k, v in sch_ours.items() if k.split()[1] in ('SCH40', 'SCH80', 'SCH120', 'SCH160')},
+        elb1, ['t'], note='CADMAS 에 없음 = 관이음 표가 비운 칸')
+
 # ---------------- chain / sprocket ----------------
 csp = {}
 for r in tables('L18000/CSP.htm')[2]:

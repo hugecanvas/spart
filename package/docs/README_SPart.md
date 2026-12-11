@@ -7,7 +7,7 @@
 
 | 모듈 | 로드할 파일 | 함께 둘 파일 | 설명서 | 명령어 | 판 |
 |---|---|---|---|---|---|
-| 1. 배관류 | SPPipe.lsp | SPPipe.dcl | README_SPPipe.md | `SPPIPE` | v3.3 |
+| 1. 배관류 | SPPipe.lsp | SPPipe.dcl | README_SPPipe.md | `SPPIPE` | v3.5 |
 | 2. 형강류 | SPProfile.lsp | SPProfile.dcl | README_SPProfile.md | `SPPROFILE` | v1.5 |
 | 3. BOLT류 | SPBolt.lsp | SPBolt.dcl | README_SPBolt.md | `SPBOLT` | v1.2 |
 | 4. 나사 TAP류 | SPTap.lsp | SPTap.dcl | README_SPTap.md | `SPTAP` | v1.3 |

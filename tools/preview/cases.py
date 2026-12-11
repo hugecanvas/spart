@@ -102,9 +102,10 @@ def case(module, name, steps, dialog, edits=None, pre=None, kind='std', views=No
     return dict(module=module, name=name, steps=steps, dialog=dialog, edits=edits or {}, pre=pre or [], kind=kind, views=views)
 
 
-def pipe(ptype, *sizes):
+def pipe(ptype, *sizes, sch='SPP'):
+    """sizes, then the schedule (v3.5 : the list after the size lists; SPP = the v3.4 thickness)"""
     s = [('pipe_cat1', 'radio', 'P')] if ptype == 'P' else [('pipe_cat1', 'radio', 'FT'), ('pipe_cat2', 'radio', ptype)]
-    return s + [('pipe_inputmode', 'radio', 'S')] + [('pipe_stdlist', 'list', z) for z in sizes]
+    return s + [('pipe_inputmode', 'radio', 'S')] + [('pipe_stdlist', 'list', z) for z in sizes] + [('pipe_schlist', 'list', sch)]
 
 
 def pipe_custom(ptype, **vals):
@@ -282,4 +283,18 @@ CASES = [
          'tap_viewtype', kind='toolong'),
     case('SPTap', 'MC M10 through L 30000 typed, then blind 15', tap('MC', 5, ('tap_hole', 'edit', {'BLIND': '1', 'THRU': '0', 'length': '30000',
                                                                                                 'EAUTO': '0', 'ECUSTOM': '1', 'engage': '15'})), 'tap_viewtype'),
+
+    # ================= SPPipe v3.5 : schedule after the size (wall thickness of the chosen schedule) =================
+    case('SPPipe', 'P 50A SCH80 L1000', pipe('P', '50A', sch='SCH80'), 'pipe_viewtype'),
+    case('SPPipe', 'P 15A SCH160 L300', pipe('P', '15A', sch='SCH160'), 'pipe_viewtype', edits={'length': '300'}),
+    case('SPPipe', 'SL 100A SCH10S (fixed L)', pipe('SL', '100A', sch='SCH10S'), 'pipe_viewtype'),
+    case('SPPipe', 'EL90L 50A SCH160', pipe('EL90L', '50A', sch='SCH160'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'EL45S 300A SCH5S', pipe('EL45S', '300A', sch='SCH5S'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'EL180L 200A SCH30', pipe('EL180L', '200A', sch='SCH30'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'TE 100A SCH120', pipe('TE', '100A', sch='SCH120'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'RT 100Ax50A SCH40 (branch t 3.9)', pipe('RT', '100A', '50A', sch='SCH40'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'RT 25Ax15A SCH160 (thick walls)', pipe('RT', '25A', '15A', sch='SCH160'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'CAP 15A SCH160 (thick wall, dome)', pipe('CAP', '15A', sch='SCH160'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'RED 300Ax250A SCH160', pipe('RED', '300A', '250A', sch='SCH160'), 'pipe_viewtype_ft'),
+    case('SPPipe', 'ERED 100Ax80A SCH20S', pipe('ERED', '100A', '80A', sch='SCH20S'), 'pipe_viewtype_ft'),
 ]

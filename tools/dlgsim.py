@@ -7,7 +7,9 @@ import re, minilisp as M
 #
 # script items: (dialog_name, 'radio', key) | (dialog_name, 'list', first_word) | (dialog_name, 'edit', {key: text})
 #             | (dialog_name, 'view', {'edits': {key: text}, 'click': [keys], 'pick': key, 'expect_blocked': bool})
-#   list picks: first word of the row label, or '#n' = n-th row (0-based)
+#             | (dialog_name, 'cancel', None)   (presses Cancel : runs the dialog's cancel action)
+#   list picks: first word of the row label, or '#n' = n-th row (0-based). The row each list opened with
+#   (its default selection) is kept in st['listdefaults'] = [(dialog, list key, index string), ...]
 #   'view' types the edits (running each edit box's action), then clicks the radio buttons one by one (each click
 #   sets the button's radio group and runs that button's action, as the mouse would) and keeps a snapshot of the
 #   image tiles after every click (st['snaps']), then makes sure 'pick' is the selected button and presses OK.
@@ -80,7 +82,7 @@ def run(lsp, dcl, flow, recorder, script, setup=None, interp=None):
         I = interp
     if setup: setup(I)
     st = dict(tiles={}, actions={}, lists={}, cur=None, status=None, log=[], made=[], script=list(script), listkey=None,
-              used=set(), modes={}, images={}, img=None, snaps=[], disabled=[], I=I)
+              used=set(), modes={}, images={}, img=None, snaps=[], disabled=[], I=I, listdefaults=[])
 
     def use(k): st['used'].add((st['cur'], k)); return k
 
@@ -123,12 +125,19 @@ def run(lsp, dcl, flow, recorder, script, setup=None, interp=None):
             else:
                 idx = [i for i, s in enumerate(items) if s.split()[0] == arg]
             if not idx: raise RuntimeError(f'{arg} not in list {[s.split()[0] for s in items]}')
+            # the row the dialog opened with (set_tile before start_dialog), before the scripted pick replaces it
+            st['listdefaults'].append((name, key, st['tiles'].get(key)))
             st['tiles'][key] = str(idx[0])
             st['log'].append(('list', name, st['tiles'].get('title'), [s.split()[0] for s in items], items[idx[0]]))
         elif kind == 'edit':
             for k, v in arg.items():
                 if k not in dl[name][1]: raise RuntimeError(f'{name}: the DCL has no tile {k}')
                 st['tiles'][k] = v
+        elif kind == 'cancel':
+            # the user presses Cancel : the dialog's own cancel action string runs, as the button would
+            I.run(st['actions']['cancel'])
+            if st['status'] is None: raise RuntimeError(f'{name}: Cancel did not close the dialog')
+            return st['status']
         elif kind == 'view':
             oracle = arg.get('oracle'); probe = arg.get('probe')
 

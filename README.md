@@ -4,7 +4,7 @@ GstarCAD Mechanical 2026 용 표준부품(배관·형강·볼트·탭·기어·�
 
 | 모듈 | 판 | 명령 |
 |---|---|---|
-| SPPipe | v3.4 | SPPIPE |
+| SPPipe | v3.5 | SPPIPE |
 | SPProfile | v1.6 | SPPROFILE |
 | SPBolt | v1.3 | SPBOLT |
 | SPTap | v1.4 | SPTAP |
