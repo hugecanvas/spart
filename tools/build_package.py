@@ -1,4 +1,4 @@
-# Build the SPart v1.1 distribution (moai spart-0ftk.y7g)
+# Build the SPart distribution (v1.1 moai spart-0ftk.y7g, v1.2 moai spart-3wpt)
 #   python tools/build_package.py            -> dist/SPart-Installer.zip + dist/SPart_Setup.exe + dist/manifest.txt
 #   python tools/build_package.py --no-exe   -> zip only
 # Run with:  uv run -q --with pefile python tools/build_package.py
@@ -15,7 +15,8 @@ import sys, os, shutil, zipfile, hashlib, subprocess, time, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
-STAGE = os.path.join(DIST, 'SPart-Installer-v1.1')
+VERSION = 'v1.2'                        # also in package/SPart_Setup.SED and tools/test_package.ps1
+STAGE = os.path.join(DIST, f'SPart-Installer-{VERSION}')
 DEPLOYED = 'D:\\설계자료\\LISP'
 
 MODULES = [f'{m}.{e}' for m in ('SPPipe', 'SPProfile', 'SPBolt', 'SPTap', 'SPGear', 'SPSprocket',
@@ -131,7 +132,7 @@ def main():
     if '--no-exe' not in sys.argv:
         exe = make_exe()
         ok = ok and exe is not None and check_exe(exe)
-    lines = ['# SPart v1.1 package manifest (sha256)', '']
+    lines = [f'# SPart {VERSION} package manifest (sha256)', '']
     for _, n in sorted(SOURCES, key=lambda s: s[1].lower()):
         lines.append(f'{sha(os.path.join(STAGE, n))}  {n}')
     lines.append('')

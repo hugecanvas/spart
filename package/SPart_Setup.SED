@@ -23,9 +23,9 @@ SourceFiles=SourceFiles
 [Strings]
 InstallPrompt=
 DisplayLicense=
-FinishMessage=SPart LISP v1.1 setup has ended. If the black window showed Done, start GstarCAD and type SPART.
+FinishMessage=SPart LISP v1.2 setup has ended. If the black window showed Done, start GstarCAD and type SPART.
 TargetName=SPart_Setup.exe
-FriendlyName=SPart GstarCAD LISP Installer v1.1
+FriendlyName=SPart GstarCAD LISP Installer v1.2
 AppLaunched=cmd /c install.bat
 PostInstallCmd=<None>
 AdminQuietInstCmd=

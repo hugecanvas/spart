@@ -4,10 +4,11 @@
 GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(SPCHAIN)
 여덟 명령을 설치부터 실제 사용까지 한 번에 볼 수 있도록 정리했습니다.
 
-> **v1.1 (2026-11-15 기준 최신판)** — 투상·ISO 오류 수정, CADMAS 대조 표 수정, **View Type 미리보기**,
-> 설치파일 `SPart_Setup.exe` 반영 (모듈별 판과 변경 내용은 §0)
+> **v1.2 (2026-12-11 기준 최신판)** — SPPIPE v3.5 : 관경을 고른 다음 **스케줄(관 두께)** 을 고름 (§3).
+> 설치파일 `SPart_Setup.exe` · 슬라이드판 `SPart_사용매뉴얼.pptx` 도 v1.2
 >
-> **2026-12-11 추가** — SPPIPE v3.5 : 관경을 고른 다음 **스케줄(관 두께)** 을 고름 (§3)
+> v1.1 (2026-11-15) — 투상·ISO 오류 수정, CADMAS 대조 표 수정, **View Type 미리보기**,
+> 설치파일 `SPart_Setup.exe` 반영 (모듈별 판과 변경 내용은 §0)
 
 ---
 
@@ -27,7 +28,7 @@ GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(
 | SPPreview (새 파일) | v1.1 | View Type 미리보기 공통 파일 (§2-1). v1.1: 은선·중심선을 레이어 색으로 |
 | 공통(8개 모듈, 2026-11-17) | — | 은선·중심선을 대시 조각 대신 선 하나로 — 레이어 03_HIDDEN / 02_CENTER, 색·선종류 ByLayer, 선종류 축척 0.03 |
 | 공통(전 모듈) | — | 블록 이름에 작도 값을 모두 넣음 → 다른 부품을 넣어도 기존 삽입 블록이 바뀌지 않음 |
-| 설치기 | v1.1 | GstarCAD 2026 지원 경로 등록, gcaddoc.lsp 보존, `SPart_Setup.exe` |
+| 설치기 | v1.1 | GstarCAD 2026 지원 경로 등록, gcaddoc.lsp 보존, `SPart_Setup.exe` (설치 스크립트는 v1.1 그대로, 설치 묶음은 v1.2) |
 
 > 도면을 열 때 명령 기록(F2)에 나오는 `vX.X` 로 설치된 판을 확인할 수 있습니다(§1 설치 확인).
 

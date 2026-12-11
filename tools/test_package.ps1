@@ -1,4 +1,4 @@
-# End-to-end check of the built SPart v1.1 package (moai spart-0ftk.y7g). ASCII only on purpose.
+# End-to-end check of the built SPart package (v1.1 moai spart-0ftk.y7g, v1.2 moai spart-3wpt). ASCII only on purpose.
 #  1. dist\SPart-Installer.zip expands (Expand-Archive) to exactly the staged files, byte for byte
 #  2. install.ps1 started from the staged folder - the folder SPart_Setup.exe extracts and runs - copies the
 #     19 SPart files into a sandbox folder, writes gcaddoc.lsp (9 modules, SPPreview.lsp not auto-loaded) and
@@ -8,7 +8,7 @@
 param([Parameter(Mandatory = $true)][string]$Work)
 $ErrorActionPreference = 'Stop'
 $Proj = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$Stage = Join-Path $Proj 'dist\SPart-Installer-v1.1'
+$Stage = Join-Path $Proj 'dist\SPart-Installer-v1.2'   # = VERSION in tools/build_package.py
 $Zip = Join-Path $Proj 'dist\SPart-Installer.zip'
 $TestKey = 'HKCU:\Software\SPartInstallerTest'
 $RegRoot = "$TestKey\Gstarsoft"
