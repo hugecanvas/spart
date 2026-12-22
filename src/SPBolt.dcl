@@ -27,6 +27,7 @@ blt_cat : dialog {
     : radio_button { key = "WB"; label = "3-3. WRENCH BOLT (Socket head)"; }
     : radio_button { key = "FW"; label = "3-4. FLAT WASHER"; }
     : radio_button { key = "SW"; label = "3-5. SPRING WASHER"; }
+    : radio_button { key = "TR"; label = "3-6. THREADED ROD (no head, 1 m)"; }
   }
   spacer;
   blt_nextcancel;

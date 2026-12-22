@@ -1,9 +1,10 @@
 ;;; ============================================================
-;;; SPBolt.lsp  v1.3 - BOLT류(육각볼트/육각너트/렌치볼트/평와셔/스프링와셔) 블록 생성기
+;;; SPBolt.lsp  v1.4 - BOLT류(육각볼트/육각너트/렌치볼트/평와셔/스프링와셔/중길이볼트) 블록 생성기
 ;;;   v1.1 (2026-11-14) 스프링와셔 M3/M4/M5 바깥지름 5.5/7.0/8.5 -> 5.9/7.6/9.2
 ;;;        (KS B 1324 / JIS B 1251 2호 최대값. 옛 값은 너트 대변 5.5/7 과 같은 잘못 옮긴 값)
 ;;;   v1.2 (2026-11-15) View Type 대화상자 미리보기 + 안내 줄 (와셔·렌치볼트처럼 뷰 이름과 모양이 다른 경우 설명, SPPreview.lsp)
 ;;;   v1.3 (2026-11-17) 은선·중심선을 대시 조각 대신 레이어 03_HIDDEN/02_CENTER 위 한 줄로 작도 (색·선종류 ByLayer, 선종류 축척 0.03)
+;;;   v1.4 (2026-12-22) 중길이볼트(전산볼트·나사봉, 머리 없이 전체 나사, 1 m 제품) 품목 3-6 추가. 길이 기본 1000
 ;;; GstarCAD Mechanical 2026
 ;;;
 ;;; 명령어 : SPBOLT
@@ -17,6 +18,7 @@
 ;;;   Top   : 머리(또는 너트/와셔) 축 방향에서 본 모습 (육각 꼭짓점 상하)
 ;;;   볼트 기준점 = 머리 자리면 중심 (나사부 +X, 머리 -X)
 ;;;   너트/와셔 기준점 = 한쪽 면 중심 (두께 +X)
+;;;   중길이볼트 기준점 = 한쪽 끝면 중심 (길이 +X), Side 없음(원형 단면)
 ;;;
 ;;; 작도 단순화 : 육각 머리 모따기 호, 너트 모따기 곡선, 렌치볼트 소켓 원뿔 바닥 생략
 ;;;               나사부는 제도 관례 (골지름 가는 실선 + 나사 끝 굵은 선)
@@ -74,6 +76,19 @@
    ("M12" 12 1.75 18  12 10  6)    ("M14" 14 2.0  21 14 12 7)
    ("M16" 16 2.0  24  16 14  8)    ("M20" 20 2.5  30 20 17 10)
    ("M24" 24 3.0  36  24 19  12)   ("M30" 30 3.5  45 30 22 15.5)
+  )
+)
+
+;; 중길이볼트(전산볼트·중기리볼트·나사봉) : (호칭 d P)
+;;   머리 없이 전체가 나사. 제품 길이 1 m (1000 mm), 인치는 1/2/3 m -> 도면형태 창 길이 기본 1000 (절단 길이 입력 가능)
+;;   미터 보통나사 ISO 261 / KS B 0201 M6~M36 (유통 범위), 인치 W3/8·W1/2 (덕트·설비 행거용, 휘트워스 16·12 산/인치)
+;;   골지름 선은 미터식 d - 1.22687P 로 그림 (W 는 실제 골지름보다 0.1 mm 정도 큼 - 제도 표현용)
+(setq *BLT-THDROD*
+ '(
+   ("M6"  6  1.0)   ("M8"  8  1.25)  ("M10" 10 1.5)   ("M12" 12 1.75)  ("M14" 14 2.0)
+   ("M16" 16 2.0)   ("M18" 18 2.5)   ("M20" 20 2.5)   ("M22" 22 2.5)   ("M24" 24 3.0)
+   ("M27" 27 3.0)   ("M30" 30 3.5)   ("M33" 33 3.5)   ("M36" 36 4.0)
+   ("W3/8" 9.525 1.5875)  ("W1/2" 12.7 2.1167)
   )
 )
 
@@ -416,6 +431,31 @@
   )
 )
 
+;; ---- 중길이볼트(전산볼트) : dims (d P), 길이 L, 머리 없음 ----
+;;   Front : 0~L 막대, 양 끝 45도 모따기(골지름까지), 골지름 가는 실선 전 길이 (나사 끝 굵은 선 없음 = 전체 나사)
+;;   Top   : 끝면 - 바깥지름 원(굵은 선) + 골지름 3/4 호(가는 선, ISO 6410) + 십자 중심선
+(defun BLT:DrawThreadRod (vt dims L / dia pch r r3 c ex)
+  (setq dia (nth 0 dims) pch (nth 1 dims) r (/ dia 2.0)
+        r3 (/ (- dia (* 1.22687 pch)) 2.0) c (- r r3) ex (max 2.0 (* 0.2 dia)))
+  (if (= vt "T2")
+    (progn
+      (BLT:Circle r nil)
+      (BLT:Arc r3 0.0 (* 1.5 pi) *BLT-THDCOLOR*)
+      (BLT:CrossCenter (+ r ex) (+ r ex))
+    )
+    (progn
+      (BLT:Poly
+        (list (list 0.0 r3) (list c r) (list (- L c) r) (list L r3) (list L (- r3))
+              (list (- L c) (- r)) (list c (- r)) (list 0.0 (- r3)))
+        T
+      )
+      (BLT:Line (list 0.0 r3) (list L r3) *BLT-THDCOLOR*)
+      (BLT:Line (list 0.0 (- r3)) (list L (- r3)) *BLT-THDCOLOR*)
+      (BLT:Center (list (- ex) 0.0) (list (+ L ex) 0.0))
+    )
+  )
+)
+
 (defun BLT:DrawByType (stype vt dims L full)
   (setq *BLT-LS* (max 0.25 (/ (nth 0 dims) 10.0)))   ; 작은 볼트는 패턴도 촘촘하게
   (cond
@@ -424,6 +464,7 @@
     ((= stype "HN") (BLT:DrawHexNut vt dims))
     ((= stype "FW") (BLT:DrawWasher vt dims nil))
     ((= stype "SW") (BLT:DrawWasher vt dims T))
+    ((= stype "TR") (BLT:DrawThreadRod vt dims L))
   )
 )
 
@@ -432,13 +473,16 @@
 ;; ------------------------------------------------------------
 
 (defun BLT:IsBolt (stype) (member stype (list "HB" "WB")))
+;; 길이 L 을 받는 품목 (볼트 + 중길이볼트)
+(defun BLT:HasLength (stype) (member stype (list "HB" "WB" "TR")))
 
-;; 예) HBOLT-M10x40-PT-F / HBOLT-M10-T / HNUT-M10-S / FWSH-M10-T
+;; 예) HBOLT-M10x40-PT-F / HBOLT-M10-T / HNUT-M10-S / FWSH-M10-T / TROD-M10x1000-F
 (defun BLT:BuildBlockName (stype name vt L full)
   (strcat
     (cond ((= stype "HB") "HBOLT-") ((= stype "WB") "WBOLT-") ((= stype "HN") "HNUT-")
-          ((= stype "FW") "FWSH-") (T "SWSH-"))
-    name
+          ((= stype "FW") "FWSH-") ((= stype "TR") "TROD-") (T "SWSH-"))
+    (vl-string-translate "/" "-" name)                  ; 블록 이름에 / 는 못 씀 (W3/8 -> W3-8)
+    (if (and (= stype "TR") (/= vt "T2")) (strcat "x" (BLT:Num->Str L)) "")
     (if (and (BLT:IsBolt stype) (/= vt "T2"))
       (strcat "x" (BLT:Num->Str L) (if full "-FT" "-PT"))
       ""
@@ -515,6 +559,10 @@
      (list "3-4 FLAT WASHER" *BLT-FWASHER* "FLAT WASHER  KS B 1326 / ISO 7089"
            (list "ID" "OD" "h")
            (list "Inner dia. :" "Outer dia. :" "Thickness h :" "" "" "")))
+    ((= stype "TR")
+     (list "3-6 THREADED ROD (1 m)" *BLT-THDROD* "THREADED ROD  no head, full thread  M6-M36 (1 m), W3/8 W1/2 (1/2/3 m)"
+           (list "d" "P")
+           (list "Nominal dia. d :" "Pitch P :" "" "" "" "")))
     (T
      (list "3-5 SPRING WASHER" *BLT-SWASHER* "SPRING WASHER  KS B 1324 (No.2)"
            (list "ID" "OD" "t")
@@ -576,7 +624,7 @@
   (setq msg
     (cond
       ((vl-some '(lambda (x) (<= x 0.0)) v) "All values must be greater than 0.")
-      ((and (member BLT:CurType (list "HB" "HN" "WB")) (>= (nth 1 v) (/ (nth 0 v) 2.0)))
+      ((and (member BLT:CurType (list "HB" "HN" "WB" "TR")) (>= (nth 1 v) (/ (nth 0 v) 2.0)))
        "Pitch P is too large for diameter d.")
       ((and (member BLT:CurType (list "HB" "HN")) (<= (nth 2 v) (nth 0 v)))
        "Across flats s must be larger than d.")
@@ -614,11 +662,11 @@
 
 ;; 도면형태 창 활성/비활성
 ;;   Side : 육각 품목(육각볼트/너트)만
-;;   길이·나사형태 : 볼트류이고 Top 이 아닐 때만
+;;   길이 : 볼트류·중길이볼트이고 Top 이 아닐 때만 / 나사형태 : 볼트류(머리 있는 것)만
 (defun BLT:UpdateViewMode (/ vt on)
   (setq vt (BLT:FindSelected (list "F" "S2" "T2")))
+  (mode_tile "length" (if (and (BLT:HasLength BLT:CurType) (/= vt "T2")) 0 1))
   (setq on (if (and (BLT:IsBolt BLT:CurType) (/= vt "T2")) 0 1))
-  (mode_tile "length" on)
   (mode_tile "FT" on)
   (mode_tile "PT" on)
 )
@@ -627,9 +675,11 @@
 ;; 최종 블록 작도 인자 (stype vt dims L full) = 흐름(블록 생성)과 미리보기가 같이 쓰는 함수
 ;;   볼트류이고 Top 이 아니면 길이 L 과 전체나사 판정, 아니면 L·full 없음
 (defun BLT:DrawArgs (stype vt dims L fullReq)
-  (if (and (BLT:IsBolt stype) (/= vt "T2"))
-    (list stype vt dims L (BLT:IsFull stype (nth 0 dims) (nth 1 dims) L fullReq))
-    (list stype vt dims nil nil)
+  (cond
+    ((= vt "T2") (list stype vt dims nil nil))
+    ((= stype "TR") (list stype vt dims L T))            ; 중길이볼트 = 늘 전체 나사
+    ((BLT:IsBolt stype) (list stype vt dims L (BLT:IsFull stype (nth 0 dims) (nth 1 dims) L fullReq)))
+    (T (list stype vt dims nil nil))
   )
 )
 (defun BLT:PvReady (/ f)
@@ -655,6 +705,7 @@
       ((= stype "WB") '(("F" . "Front: socket head bolt, side (round head)") ("T2" . "Top: round head with the hex socket")))
       ((= stype "FW") '(("F" . "Front: flat washer seen edge-on (thickness)") ("T2" . "Top: washer face (inner + outer circle)")))
       ((= stype "SW") '(("F" . "Front: spring washer seen edge-on") ("T2" . "Top: washer face (ring with the split)")))
+      ((= stype "TR") '(("F" . "Front: threaded rod, no head, full thread (stock 1 m)") ("T2" . "Top: rod end (outer + 3/4 root circle)")))
     )
   )
   (cond ((cdr (assoc vt tbl))) (""))
@@ -681,7 +732,7 @@
 
 (defun BLT:ViewAccept (/ vt L)
   (setq vt (BLT:FindSelected (list "F" "S2" "T2")) L (atof (get_tile "length")))
-  (if (and (BLT:IsBolt BLT:CurType) (/= vt "T2") (<= L 0.0))
+  (if (and (BLT:HasLength BLT:CurType) (/= vt "T2") (<= L 0.0))
     (set_tile "error" "Length L must be greater than 0.")
     (progn (setq BLT:Tmp (list vt L (= (get_tile "FT") "1"))) (done_dialog 1))
   )
@@ -694,8 +745,8 @@
       (set_tile "selname2" caption)
       (set_tile "F" "1")
       (set_tile "PT" "1")
-      (set_tile "length" "30")
-      (if (member BLT:CurType (list "WB" "FW" "SW")) (mode_tile "S2" 1))
+      (set_tile "length" (if (= BLT:CurType "TR") "1000" "30"))   ; 중길이볼트는 1 m 제품
+      (if (member BLT:CurType (list "WB" "FW" "SW" "TR")) (mode_tile "S2" 1))
       (BLT:UpdateViewMode)
       (action_tile "F"  "(BLT:UpdateViewMode)(BLT:Preview)")
       (action_tile "S2" "(BLT:UpdateViewMode)(BLT:Preview)")
@@ -725,7 +776,7 @@
   ;; 1) 품목
   (if go
     (progn
-      (setq stype (BLT:RunChoiceDialog dclid "blt_cat" (list "HB" "HN" "WB" "FW" "SW") "HB" nil))
+      (setq stype (BLT:RunChoiceDialog dclid "blt_cat" (list "HB" "HN" "WB" "FW" "SW" "TR") "HB" nil))
       (if stype (setq BLT:CurType stype info (BLT:TypeInfo stype)) (setq go nil))
     )
   )
@@ -768,7 +819,7 @@
   (if go
     (progn
       (setq args (BLT:DrawArgs stype (car vt) dims (cadr vt) (caddr vt)) L (nth 3 args) full (nth 4 args))
-      (if (and full (not (caddr vt)))
+      (if (and full (BLT:IsBolt stype) (not (caddr vt)))
         (princ "\n[SPBOLT] 길이가 짧아 나사부가 머리 밑까지 오므로 전체나사로 작도합니다.")
       )
       (setq blk (BLT:BuildBlockName stype name (car vt) L full))
@@ -808,5 +859,5 @@
   (princ)
 )
 
-(princ "\nSPBolt.lsp v1.3 로드 완료 - 명령어: SPBOLT (볼트/너트/와셔, View Type 미리보기)")
+(princ "\nSPBolt.lsp v1.4 로드 완료 - 명령어: SPBOLT (볼트/너트/와셔/중길이볼트, View Type 미리보기)")
 (princ)

@@ -18,7 +18,7 @@ GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(
 |---|---|---|
 | SPPIPE | v3.5 | **스케줄 선택(v3.5)** — 관경 → 스케줄(SPP / SCH20~160 / SCH5S~20S) 순서로 고름, 축소티 분기관 두께 = 분기관 호칭 두께. 그 전: 관이음 치수 KS/JIS 표값(캡 E, 동등 티 C, 축소티 M, 레듀서 H), 180° 엘보 정면도 아래 외곽선, 레듀서를 골라도 90° 엘보가 그려지던 오류, 관 두께 250A 6.4·300A 7.0(현행 KS D 3507), 미리보기 |
 | SPPROFILE | v1.6 | 미리보기 |
-| SPBOLT | v1.3 | 스프링와셔 M3/M4/M5 바깥지름 5.9/7.6/9.2 로 수정, 미리보기 + 안내 줄 |
+| SPBOLT | v1.4 | **중길이볼트(전산볼트, 1 m) 추가**, 스프링와셔 M3/M4/M5 바깥지름 5.9/7.6/9.2 로 수정, 미리보기 + 안내 줄 |
 | SPTAP | v1.4 | 막힘구멍 118° 드릴 원뿔·불완전나사부, ISO 6410 표기, Rc 자동깊이 = ISO 7 기준길이, 미리보기 |
 | SPGEAR | v1.3 | 측면도 피치선, 이뿌리원·이뿌리선을 가는 실선으로(ISO 2203), 미리보기 |
 | SPSPROCKET | v1.3 | 이끝원을 ISO 606 범위 안으로(No.40 Z20 91.3 → 87.8), 측면도 피치선, 미리보기 |
@@ -73,7 +73,7 @@ GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(
 [SPart] gcaddoc.lsp start
 SPPipe.lsp v3.5 로드 완료 - 명령어: SPPIPE (관경 -> 스케줄 선택, KS/JIS 관이음 치수, View Type 미리보기)
 SPProfile.lsp v1.6 로드 완료 - 명령어: SPPROFILE (형강류 + 각형강관 STKR, View Type 미리보기)
-SPBolt.lsp v1.3 로드 완료 - 명령어: SPBOLT (볼트/너트/와셔, View Type 미리보기)
+SPBolt.lsp v1.4 로드 완료 - 명령어: SPBOLT (볼트/너트/와셔/중길이볼트, View Type 미리보기)
 SPTap.lsp v1.4 로드 완료 - 명령어: SPTAP (나사 TAP류, View Type 미리보기)
 SPGear.lsp v1.3 로드 완료 - 명령어: SPGEAR (GEAR류, View Type 미리보기)
 SPSprocket.lsp v1.3 로드 완료 - 명령어: SPSPROCKET (SPROCKET류, View Type 미리보기)
@@ -209,12 +209,13 @@ SPart.lsp v1.1 로드 완료 - 명령어: SPART (통합 실행 메뉴)
 ## 5. SPBOLT — 볼트/너트/와셔
 
 ```
-3. BOLT류: 육각볼트 / 육각너트 / 렌치볼트 / 평와셔 / 스프링와셔
+3. BOLT류: 육각볼트 / 육각너트 / 렌치볼트 / 평와셔 / 스프링와셔 / 중길이볼트(전산볼트)
 ```
 
 - 도면형태 창에서 **부분나사/전체나사**와 **길이 L**도 함께 입력 (볼트류만)
 - Front(육각 3면)·Side(육각 2면, 육각볼트·너트만 — 렌치볼트·와셔는 회색)·Top(축 방향)
 - 와셔의 Front 는 두께 방향 옆모습입니다(미리보기 안내 줄에 표시)
+- **중길이볼트(3-6, v1.4)** : 머리 없이 전체가 나사인 전산볼트. 길이 기본 1000(1 m 제품, 절단 길이 입력 가능), M6~M36 + 인치 W3/8·W1/2. Front(막대)·Top(끝면)만, 블록 이름 `TROD-M10x1000-F`
 - 짧은 볼트라 나사부가 머리 밑까지 닿으면 자동으로 전체나사 처리하고 안내 메시지 표시
 - 육각 대변거리는 **ISO 값** 기준(M10=16 등). 구 JIS/KS 계열(17/19/22)을 쓰면 규격표 수정 필요
 - 스프링와셔 바깥지름은 KS B 1324 / JIS B 1251 2호 최대값 (v1.1 에서 M3~M5 를 5.9/7.6/9.2 로 바로잡음)
@@ -310,7 +311,7 @@ SPart.lsp v1.1 로드 완료 - 명령어: SPART (통합 실행 메뉴)
 | 파일 | 내용 |
 |---|---|
 | `README_SPart.md` | 개발자용 — 모듈 구성, 함수/변수 접두사, 공통 규칙, 미리보기 구조 |
-| `README_SPPipe.md`(v3.5) / `README_SPProfile.md`(v1.5) / `README_SPBolt.md`(v1.2) / `README_SPTap.md`(v1.3) | 배관·형강·볼트·TAP 모듈 상세(규격 데이터 출처, 도면형태 세부, 색상, 변경 이력) |
+| `README_SPPipe.md`(v3.5) / `README_SPProfile.md`(v1.5) / `README_SPBolt.md`(v1.4) / `README_SPTap.md`(v1.3) | 배관·형강·볼트·TAP 모듈 상세(규격 데이터 출처, 도면형태 세부, 색상, 변경 이력) |
 | `README_SPGear.md`(v1.2) / `README_SPSprocket.md`(v1.2) / `README_SPBearing.md`(v3.6) / `README_SPChain.md`(v1.2) | 기어·스프로킷·베어링·체인 모듈 상세 |
 | `README_Install.md` | 설치·제거 스크립트 구조, exe 만들기, 새 모듈 추가 방법 |
 | `SPart_사용매뉴얼.pptx` | 이 매뉴얼의 슬라이드판(화면 재현 포함) |
