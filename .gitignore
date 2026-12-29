@@ -9,3 +9,5 @@ __pycache__/
 /*.png
 # CADMAS 도움말에서 뽑은 대조 자료 (업체 DB - 외부 저장소에 올리지 않음)
 reference/
+# 작업 이슈 기록 (moai) - PC 에만 둔다, 공개 저장소에 올리지 않음
+.moai/

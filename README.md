@@ -21,6 +21,5 @@ GstarCAD Mechanical 2026 용 표준부품(배관·형강·볼트·탭·기어·�
 - `orig/` 처음 받은 원본.
 - `installer/`, `package/` 설치 스크립트·IExpress SED·문서(`package/docs`).
 - `tools/` 빌드(`build_package.py`)·설치 시험(`test_package.ps1`)·GstarCAD 실기 시험(`gcad_*.ps1`)·미리보기 하네스(`preview/`).
-- `.moai/` 작업 이슈 기록.
 
 설치파일(`SPart_Setup.exe`, `SPart-Installer.zip`)은 Releases 에 있다.
