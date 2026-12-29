@@ -7,14 +7,14 @@
 
 | 모듈 | 로드할 파일 | 함께 둘 파일 | 설명서 | 명령어 | 판 |
 |---|---|---|---|---|---|
-| 1. 배관류 | SPPipe.lsp | SPPipe.dcl | README_SPPipe.md | `SPPIPE` | v3.5 |
-| 2. 형강류 | SPProfile.lsp | SPProfile.dcl | README_SPProfile.md | `SPPROFILE` | v1.5 |
-| 3. BOLT류 | SPBolt.lsp | SPBolt.dcl | README_SPBolt.md | `SPBOLT` | v1.2 |
-| 4. 나사 TAP류 | SPTap.lsp | SPTap.dcl | README_SPTap.md | `SPTAP` | v1.3 |
-| 5. GEAR류 | SPGear.lsp | SPGear.dcl | README_SPGear.md | `SPGEAR` | v1.2 |
-| 6. SPROCKET류 | SPSprocket.lsp | SPSprocket.dcl | README_SPSprocket.md | `SPSPROCKET` | v1.2 |
-| 7. BEARING류 | SPBearing.lsp | SPBearing.dcl | README_SPBearing.md | `SPBEARING` | v3.6 |
-| 8. CHAIN류 | SPChain.lsp | SPChain.dcl | README_SPChain.md | `SPCHAIN` | v1.2 |
+| 1. 배관류 | SPPipe.lsp | SPPipe.dcl | README_SPPipe.md | `SPPIPE` | v3.6 |
+| 2. 형강류 | SPProfile.lsp | SPProfile.dcl | README_SPProfile.md | `SPPROFILE` | v1.7 |
+| 3. BOLT류 | SPBolt.lsp | SPBolt.dcl | README_SPBolt.md | `SPBOLT` | v1.5 |
+| 4. 나사 TAP류 | SPTap.lsp | SPTap.dcl | README_SPTap.md | `SPTAP` | v1.5 |
+| 5. GEAR류 | SPGear.lsp | SPGear.dcl | README_SPGear.md | `SPGEAR` | v1.4 |
+| 6. SPROCKET류 | SPSprocket.lsp | SPSprocket.dcl | README_SPSprocket.md | `SPSPROCKET` | v1.4 |
+| 7. BEARING류 | SPBearing.lsp | SPBearing.dcl | README_SPBearing.md | `SPBEARING` | v3.8 |
+| 8. CHAIN류 | SPChain.lsp | SPChain.dcl | README_SPChain.md | `SPCHAIN` | v1.4 |
 | 통합 실행 | SPart.lsp | SPart.dcl | 이 문서 §통합 실행 | `SPART` | v1.1 |
 | 뷰 미리보기 | (로드 안 함) SPPreview.lsp | — | 이 문서 §View Type 미리보기 | — | v1 |
 | 자동 로드 | gcaddoc.lsp | — | 이 문서, README_Install.md | — | 설치기가 만듦 |
@@ -94,7 +94,7 @@ README 파일은 설명용일 뿐 LISP 로드·실행과는 무관합니다.
 | 통합 실행 | SPart.lsp / .dcl | `SPART` | `SPA:` | `*SPA-…*` | `spa_…` |
 | 뷰 미리보기 | SPPreview.lsp | — | `SPV:` | `*SPV-…*` | (각 모듈 View Type 대화상자의 `preview` 타일) |
 
-- 은선·중심선 : 레이어 03_HIDDEN / 02_CENTER 의 선 하나 (색·선종류 ByLayer, 선종류 축척 0.03 — 2026-11-17)
+- 은선·중심선 : 레이어 03_HIDDEN / 02_CENTER 의 선 하나 (색·선종류 ByLayer, 선종류 축척 0.2 — 2026-12-29, 그 전 0.03. 각 lsp 의 `*XXX-LTS*`)
 - 선 색상 통일 : 외곽 ByLayer(0 레이어) / 피치원 등 적색(1) / 가는 실선 녹색(3 — 나사 골지름·나사 바깥지름·이뿌리원) /
   해칭 회색(8, SPTap·SPChain) — 각 lsp 상단 `*XXX-…COLOR*` 로 변경
 - 같은 이름 블록은 재사용하지 않고 실행 시마다 재정의 → 코드 수정 사항이 기존 도면 블록에도 반영 (PURGE 불필요)

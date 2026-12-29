@@ -1,5 +1,5 @@
 ;;; ============================================================
-;;; SPBearing.lsp  v3.7 - BEARING류 블록 생성기
+;;; SPBearing.lsp  v3.8 - BEARING류 블록 생성기
 ;;;   v3.4 (2026-11-13) 유닛 베어링 투상 수정: UCP Side/Top 방향, UCP 전체높이 H2,
 ;;;        UCF 볼트구멍 (+-J/2,+-J/2), UCFL Side(H)/Top(L) 교정, 직접입력 근사비 조정
 ;;;   v3.5 (2026-11-14) 유닛 표 21칸 바로잡음 (v3.3 때 옆 행/옆 칸 값을 옮겨 적은 곳)
@@ -7,6 +7,7 @@
 ;;;        - CADMAS 표준부품 표, FYH 카탈로그, Schaeffler·NSK·Koyo 데이터와 대조
 ;;;   v3.6 (2026-11-15) View Type 대화상자 미리보기 (볼베어링·유니트 대화상자, SPPreview.lsp)
 ;;;   v3.7 (2026-11-17) 은선·중심선을 대시 조각 대신 레이어 03_HIDDEN/02_CENTER 위 한 줄로 작도 (색·선종류 ByLayer, 선종류 축척 0.03)
+;;;   v3.8 (2026-12-29) 은선·중심선 선종류 축척 기본값 0.03 -> 0.2 (*BRG-LTS*)
 ;;; GstarCAD Mechanical 2026
 ;;;
 ;;; 명령어 : SPBEARING
@@ -217,7 +218,7 @@
 ;;   레이어 02_CENTER / 03_HIDDEN 위에 도형 하나로 그린다. 색·선종류는 ByLayer(레이어 설정을 따름),
 ;;   선종류 축척(DXF 48) = *BRG-LTS*. 레이어가 없으면 명령 시작에 CENTER / HIDDEN 선종류로 만든다
 ;;   레이어를 만들지 못했으면 옛 방식(대시 조각 LINE)으로 그린다
-(setq *BRG-LTS* 0.03)
+(setq *BRG-LTS* 0.2)   ; v3.8 : 0.03 -> 0.2
 (setq *BRG-CTRLAYER* "02_CENTER")   ; 중심선 레이어 (색 ByLayer)
 (setq *BRG-HIDLAYER* "03_HIDDEN")   ; 은선 레이어 (색 ByLayer)
 
@@ -838,5 +839,5 @@
   )
   (BRG:Restore) (princ)
 )
-(princ "\nSPBearing.lsp v3.7 로드 완료 - 명령어: SPBEARING (UCP/UCF/UCFL 3뷰, View Type 미리보기)")
+(princ "\nSPBearing.lsp v3.8 로드 완료 - 명령어: SPBEARING (UCP/UCF/UCFL 3뷰, View Type 미리보기)")
 (princ)

@@ -12,21 +12,22 @@ GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(
 
 ---
 
-## 0. 모듈 판 · 최근 변경 (2026-12-11 기준)
+## 0. 모듈 판 · 최근 변경 (2026-12-29 기준)
 
 | 모듈 | 판 | 최근 변경 |
 |---|---|---|
-| SPPIPE | v3.5 | **스케줄 선택(v3.5)** — 관경 → 스케줄(SPP / SCH20~160 / SCH5S~20S) 순서로 고름, 축소티 분기관 두께 = 분기관 호칭 두께. 그 전: 관이음 치수 KS/JIS 표값(캡 E, 동등 티 C, 축소티 M, 레듀서 H), 180° 엘보 정면도 아래 외곽선, 레듀서를 골라도 90° 엘보가 그려지던 오류, 관 두께 250A 6.4·300A 7.0(현행 KS D 3507), 미리보기 |
-| SPPROFILE | v1.6 | 미리보기 |
-| SPBOLT | v1.4 | **중길이볼트(전산볼트, 1 m) 추가**, 스프링와셔 M3/M4/M5 바깥지름 5.9/7.6/9.2 로 수정, 미리보기 + 안내 줄 |
-| SPTAP | v1.4 | 막힘구멍 118° 드릴 원뿔·불완전나사부, ISO 6410 표기, Rc 자동깊이 = ISO 7 기준길이, 미리보기 |
-| SPGEAR | v1.3 | 측면도 피치선, 이뿌리원·이뿌리선을 가는 실선으로(ISO 2203), 미리보기 |
-| SPSPROCKET | v1.3 | 이끝원을 ISO 606 범위 안으로(No.40 Z20 91.3 → 87.8), 측면도 피치선, 미리보기 |
-| SPBEARING | v3.7 | 유닛베어링 투상 수정(v3.4), 유닛 표 21칸 수정(v3.5, CADMAS·FYH·Schaeffler 대조), 미리보기 |
-| SPCHAIN | v1.3 | 단면도 = 진행 방향 폭 단면, 치수를 쓰바키 표값으로, 미리보기 |
+| SPPIPE | v3.6 | **스케줄 선택(v3.5)** — 관경 → 스케줄(SPP / SCH20~160 / SCH5S~20S) 순서로 고름, 축소티 분기관 두께 = 분기관 호칭 두께. 그 전: 관이음 치수 KS/JIS 표값(캡 E, 동등 티 C, 축소티 M, 레듀서 H), 180° 엘보 정면도 아래 외곽선, 레듀서를 골라도 90° 엘보가 그려지던 오류, 관 두께 250A 6.4·300A 7.0(현행 KS D 3507), 미리보기 |
+| SPPROFILE | v1.7 | 미리보기 |
+| SPBOLT | v1.5 | **중길이볼트(전산볼트, 1 m) 추가**, 스프링와셔 M3/M4/M5 바깥지름 5.9/7.6/9.2 로 수정, 미리보기 + 안내 줄 |
+| SPTAP | v1.5 | 막힘구멍 118° 드릴 원뿔·불완전나사부, ISO 6410 표기, Rc 자동깊이 = ISO 7 기준길이, 미리보기 |
+| SPGEAR | v1.4 | 측면도 피치선, 이뿌리원·이뿌리선을 가는 실선으로(ISO 2203), 미리보기 |
+| SPSPROCKET | v1.4 | 이끝원을 ISO 606 범위 안으로(No.40 Z20 91.3 → 87.8), 측면도 피치선, 미리보기 |
+| SPBEARING | v3.8 | 유닛베어링 투상 수정(v3.4), 유닛 표 21칸 수정(v3.5, CADMAS·FYH·Schaeffler 대조), 미리보기 |
+| SPCHAIN | v1.4 | 단면도 = 진행 방향 폭 단면, 치수를 쓰바키 표값으로, 미리보기 |
 | SPART | v1.1 | 하위 명령을 ESC 로 취소하거나 오류가 나면 명령이 다시 실행되던 문제 수정 |
 | SPPreview (새 파일) | v1.1 | View Type 미리보기 공통 파일 (§2-1). v1.1: 은선·중심선을 레이어 색으로 |
 | 공통(8개 모듈, 2026-11-17) | — | 은선·중심선을 대시 조각 대신 선 하나로 — 레이어 03_HIDDEN / 02_CENTER, 색·선종류 ByLayer, 선종류 축척 0.03 |
+| 공통(8개 모듈, 2026-12-29) | — | 은선·중심선 선종류 축척 기본값 0.03 → **0.2** (각 lsp 의 `*XXX-LTS*`) |
 | 공통(전 모듈) | — | 블록 이름에 작도 값을 모두 넣음 → 다른 부품을 넣어도 기존 삽입 블록이 바뀌지 않음 |
 | 설치기 | v1.1 | GstarCAD 2026 지원 경로 등록, gcaddoc.lsp 보존, `SPart_Setup.exe` (설치 스크립트는 v1.1 그대로, 설치 묶음은 v1.2) |
 
@@ -71,14 +72,14 @@ GEAR류(SPGEAR) · SPROCKET류(SPSPROCKET) · BEARING류(SPBEARING) · CHAIN류(
 
 ```
 [SPart] gcaddoc.lsp start
-SPPipe.lsp v3.5 로드 완료 - 명령어: SPPIPE (관경 -> 스케줄 선택, KS/JIS 관이음 치수, View Type 미리보기)
-SPProfile.lsp v1.6 로드 완료 - 명령어: SPPROFILE (형강류 + 각형강관 STKR, View Type 미리보기)
-SPBolt.lsp v1.4 로드 완료 - 명령어: SPBOLT (볼트/너트/와셔/중길이볼트, View Type 미리보기)
-SPTap.lsp v1.4 로드 완료 - 명령어: SPTAP (나사 TAP류, View Type 미리보기)
-SPGear.lsp v1.3 로드 완료 - 명령어: SPGEAR (GEAR류, View Type 미리보기)
-SPSprocket.lsp v1.3 로드 완료 - 명령어: SPSPROCKET (SPROCKET류, View Type 미리보기)
-SPBearing.lsp v3.7 로드 완료 - 명령어: SPBEARING (UCP/UCF/UCFL 3뷰, View Type 미리보기)
-SPChain.lsp v1.3 로드 완료 - 명령어: SPCHAIN (CHAIN류, View Type 미리보기)
+SPPipe.lsp v3.6 로드 완료 - 명령어: SPPIPE (관경 -> 스케줄 선택, KS/JIS 관이음 치수, View Type 미리보기)
+SPProfile.lsp v1.7 로드 완료 - 명령어: SPPROFILE (형강류 + 각형강관 STKR, View Type 미리보기)
+SPBolt.lsp v1.5 로드 완료 - 명령어: SPBOLT (볼트/너트/와셔/중길이볼트, View Type 미리보기)
+SPTap.lsp v1.5 로드 완료 - 명령어: SPTAP (나사 TAP류, View Type 미리보기)
+SPGear.lsp v1.4 로드 완료 - 명령어: SPGEAR (GEAR류, View Type 미리보기)
+SPSprocket.lsp v1.4 로드 완료 - 명령어: SPSPROCKET (SPROCKET류, View Type 미리보기)
+SPBearing.lsp v3.8 로드 완료 - 명령어: SPBEARING (UCP/UCF/UCFL 3뷰, View Type 미리보기)
+SPChain.lsp v1.4 로드 완료 - 명령어: SPCHAIN (CHAIN류, View Type 미리보기)
 SPart.lsp v1.1 로드 완료 - 명령어: SPART (통합 실행 메뉴)
 [SPart] gcaddoc.lsp end
 ```
@@ -107,7 +108,7 @@ SPart.lsp v1.1 로드 완료 - 명령어: SPART (통합 실행 메뉴)
 - 같은 이름의 블록이 이미 있어도 실행할 때마다 **현재 버전으로 다시 정의**되므로,
   LISP을 업데이트한 뒤 다시 그리면 기존 블록도 함께 최신 형상으로 바뀝니다.
 - 블록 이름에는 작도에 쓰는 값이 모두 들어갑니다. 그래서 같은 이름이면 같은 모양이고, 다른 부품을 넣어도 기존 블록이 바뀌지 않습니다.
-- 은선·중심선은 레이어 **03_HIDDEN / 02_CENTER** 의 선 하나(색·선종류 ByLayer, 선종류 축척 0.03)로 그려집니다. 레이어가 없으면 처음 실행할 때 HIDDEN(노랑)·CENTER(빨강)으로 만들어지고, 있으면 그 레이어 설정을 따릅니다(사내 양식: 중심선 CENTER2).
+- 은선·중심선은 레이어 **03_HIDDEN / 02_CENTER** 의 선 하나(색·선종류 ByLayer, 선종류 축척 0.2)로 그려집니다. 레이어가 없으면 처음 실행할 때 HIDDEN(노랑)·CENTER(빨강)으로 만들어지고, 있으면 그 레이어 설정을 따릅니다(사내 양식: 중심선 CENTER2).
 - 가는 실선(나사·이뿌리)은 녹색, 해칭은 회색으로 통일되어 있습니다.
 
 ### 2-1. 도면형태 미리보기 (v1.1 신규)
@@ -311,7 +312,7 @@ SPart.lsp v1.1 로드 완료 - 명령어: SPART (통합 실행 메뉴)
 | 파일 | 내용 |
 |---|---|
 | `README_SPart.md` | 개발자용 — 모듈 구성, 함수/변수 접두사, 공통 규칙, 미리보기 구조 |
-| `README_SPPipe.md`(v3.5) / `README_SPProfile.md`(v1.5) / `README_SPBolt.md`(v1.4) / `README_SPTap.md`(v1.3) | 배관·형강·볼트·TAP 모듈 상세(규격 데이터 출처, 도면형태 세부, 색상, 변경 이력) |
+| `README_SPPipe.md`(v3.6) / `README_SPProfile.md`(v1.5) / `README_SPBolt.md`(v1.5) / `README_SPTap.md`(v1.5) | 배관·형강·볼트·TAP 모듈 상세(규격 데이터 출처, 도면형태 세부, 색상, 변경 이력) |
 | `README_SPGear.md`(v1.2) / `README_SPSprocket.md`(v1.2) / `README_SPBearing.md`(v3.6) / `README_SPChain.md`(v1.2) | 기어·스프로킷·베어링·체인 모듈 상세 |
 | `README_Install.md` | 설치·제거 스크립트 구조, exe 만들기, 새 모듈 추가 방법 |
 | `SPart_사용매뉴얼.pptx` | 이 매뉴얼의 슬라이드판(화면 재현 포함) |

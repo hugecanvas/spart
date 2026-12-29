@@ -4,14 +4,14 @@ GstarCAD Mechanical 2026 용 표준부품(배관·형강·볼트·탭·기어·�
 
 | 모듈 | 판 | 명령 |
 |---|---|---|
-| SPPipe | v3.5 | SPPIPE |
-| SPProfile | v1.6 | SPPROFILE |
-| SPBolt | v1.4 | SPBOLT (중길이볼트 포함) |
-| SPTap | v1.4 | SPTAP |
-| SPGear | v1.3 | SPGEAR |
-| SPSprocket | v1.3 | SPSPROCKET |
-| SPBearing | v3.7 | SPBEARING |
-| SPChain | v1.3 | SPCHAIN |
+| SPPipe | v3.6 | SPPIPE |
+| SPProfile | v1.7 | SPPROFILE |
+| SPBolt | v1.5 | SPBOLT (중길이볼트 포함) |
+| SPTap | v1.5 | SPTAP |
+| SPGear | v1.4 | SPGEAR |
+| SPSprocket | v1.4 | SPSPROCKET |
+| SPBearing | v3.8 | SPBEARING |
+| SPChain | v1.4 | SPCHAIN |
 | SPart | v1.1 | SPART (통합 메뉴) |
 | SPPreview | v1.1 | View Type 미리보기 공통 |
 

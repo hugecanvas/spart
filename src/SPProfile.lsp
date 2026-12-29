@@ -1,7 +1,8 @@
 ;;; ============================================================
-;;; SPProfile.lsp  v1.6 - 형강류(ANGLE / CHANNEL / H-BEAM / I-BEAM) 표준부품 블록 생성기
+;;; SPProfile.lsp  v1.7 - 형강류(ANGLE / CHANNEL / H-BEAM / I-BEAM) 표준부품 블록 생성기
 ;;;   v1.5 (2026-11-15) View Type 대화상자 미리보기 (SPPreview.lsp)
 ;;;   v1.6 (2026-11-17) 은선·중심선을 대시 조각 대신 레이어 03_HIDDEN/02_CENTER 위 한 줄로 작도 (색·선종류 ByLayer, 선종류 축척 0.03)
+;;;   v1.7 (2026-12-29) 은선·중심선 선종류 축척 기본값 0.03 -> 0.2 (*STL-LTS*)
 ;;; GstarCAD Mechanical 2026
 ;;;
 ;;; 명령어 : SPPROFILE
@@ -250,7 +251,7 @@
 ;;   레이어 02_CENTER / 03_HIDDEN 위에 도형 하나로 그린다. 색·선종류는 ByLayer(레이어 설정을 따름),
 ;;   선종류 축척(DXF 48) = *STL-LTS*. 레이어가 없으면 명령 시작에 CENTER / HIDDEN 선종류로 만든다
 ;;   레이어를 만들지 못했으면 옛 방식(대시 조각 LINE)으로 그린다
-(setq *STL-LTS* 0.03)
+(setq *STL-LTS* 0.2)   ; v1.7 : 0.03 -> 0.2
 (setq *STL-CTRLAYER* "02_CENTER")   ; 중심선 레이어 (색 ByLayer)
 (setq *STL-HIDLAYER* "03_HIDDEN")   ; 은선 레이어 (색 ByLayer)
 
@@ -749,5 +750,5 @@
   (princ)
 )
 
-(princ "\nSPProfile.lsp v1.6 로드 완료 - 명령어: SPPROFILE (형강류 + 각형강관 STKR, View Type 미리보기)")
+(princ "\nSPProfile.lsp v1.7 로드 완료 - 명령어: SPPROFILE (형강류 + 각형강관 STKR, View Type 미리보기)")
 (princ)

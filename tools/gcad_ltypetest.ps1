@@ -1,5 +1,5 @@
 # Live GstarCAD check for spart-g1co : hidden / centre lines drawn as ONE entity each with linetype HIDDEN / CENTER,
-# on layers 03_HIDDEN / 02_CENTER with colour and linetype ByLayer and linetype scale 0.03. Missing layers are made
+# on layers 03_HIDDEN / 02_CENTER with colour and linetype ByLayer and linetype scale 0.2 (0.03 until 2026-12-29). Missing layers are made
 # with linetype CENTER / HIDDEN; existing layers (company template: 02_CENTER = CENTER2) are left as they are.
 # -Template <copy.dwg> : run in a COPY of a drawing instead of a new one (opened, closed without saving).
 # Loads the 8 modules from -Dir (default ..\build, CP949) into a NEW drawing of the background GstarCAD instance,
@@ -58,6 +58,13 @@ try {
         if (-not $Template) { Check ($L.Linetype -eq $lay[1]) "layer $($lay[0]) linetype $($L.Linetype)" }
     }
     foreach ($lt in 'HIDDEN', 'CENTER') { "linetype $lt : $($doc.Linetypes.Item($lt).Description)" }
+    # one dash pattern on screen = pattern length (DXF 40) x LTSCALE x 0.2; a shorter line shows as continuous
+    $patLen = @{}
+    foreach ($lay in '02_CENTER', '03_HIDDEN') {
+        $ltn = $doc.Layers.Item($lay).Linetype
+        $patLen[$lay] = [double](Get1 "(cdr (assoc 40 (tblsearch `"LTYPE`" `"$ltn`")))") * [double]$doc.GetVariable('LTSCALE') * 0.2
+        "$lay : $ltn, LTSCALE $($doc.GetVariable('LTSCALE')), one pattern = $([math]::Round($patLen[$lay], 2)) drawing units"
+    }
 
     $lisp = @'
 (defun LT:Blk (bn fn args)
@@ -100,7 +107,7 @@ try {
             if ($lay -eq '02_CENTER' -or $lay -eq '03_HIDDEN') {
                 if ($lay -eq '02_CENTER') { $nC++ } else { $nH++ }
                 $kinds[$on] = 1 + [int]$kinds[$on]
-                if ($lt -ne 'ByLayer' -or [math]::Abs($e.LinetypeScale - 0.03) -gt 1e-9 -or $e.Color -ne 256) {
+                if ($lt -ne 'ByLayer' -or [math]::Abs($e.LinetypeScale - 0.2) -gt 1e-9 -or $e.Color -ne 256) {
                     $bad += "$on $lay lt=$lt s=$($e.LinetypeScale) c=$($e.Color)"
                 }
                 if ($on -eq 'AcDbLine') { $sp = $e.StartPoint; $ep = $e.EndPoint; $segs += , @($lay, $sp[0], $sp[1], $ep[0], $ep[1]) }
@@ -122,10 +129,11 @@ try {
                 if ($hi -ge -1e-6 -and $lo -le $len + 1e-6) { $split++ }
             }
         }
+        $short = @($segs | Where-Object { [math]::Sqrt([math]::Pow($_[3] - $_[1], 2) + [math]::Pow($_[4] - $_[2], 2)) -lt $patLen[$_[0]] }).Count
         Check ($bad.Count -eq 0) "$k : $($bad -join '; ')"
         Check ($split -eq 0) "$k : $split collinear touching pairs"
         Check (($nC + $nH) -gt 0) "$k : no centre/hidden entities"
-        "{0,-14} entities {1,3}  centre {2,2}  hidden {3,2}  [{4}]" -f $k, $blk.Count, $nC, $nH, (($kinds.Keys | ForEach-Object { "$_ x$($kinds[$_])" }) -join ', ')
+        "{0,-14} entities {1,3}  centre {2,2}  hidden {3,2}  shorter than one pattern {5}/{6}  [{4}]" -f $k, $blk.Count, $nC, $nH, (($kinds.Keys | ForEach-Object { "$_ x$($kinds[$_])" }) -join ', '), $short, $segs.Count
     }
 }
 finally {

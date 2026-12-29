@@ -1,11 +1,12 @@
 ;;; ============================================================
-;;; SPTap.lsp  v1.4 - 나사 TAP류(암나사 가공 구멍) 표준부품 블록 생성기
+;;; SPTap.lsp  v1.5 - 나사 TAP류(암나사 가공 구멍) 표준부품 블록 생성기
 ;;; GstarCAD Mechanical 2026
 ;;;   v1.2 (2026-11-13) 막힘구멍 118도 원뿔/불완전나사부, 완전나사부 끝 굵은 선, 해칭 골지름까지,
 ;;;        끝면도 모따기 원 삭제(ISO 6410), Rc 자동깊이 = ISO 7 기준길이, 블록이름에 옵션 반영
 ;;;   v1.3 (2026-11-15) View Type 대화상자 미리보기 (SPPreview.lsp). 로드 메시지 판 번호를 머리말과 맞춤
 ;;;        (v1.2 때 로드 메시지가 v1.1 로 남아 있었음)
 ;;;   v1.4 (2026-11-17) 은선·중심선을 대시 조각 대신 레이어 03_HIDDEN/02_CENTER 위 한 줄로 작도 (색·선종류 ByLayer, 선종류 축척 0.03)
+;;;   v1.5 (2026-12-29) 은선·중심선 선종류 축척 기본값 0.03 -> 0.2 (*TAP-LTS*)
 ;;;
 ;;; 명령어 : SPTAP
 ;;; 파일   : SPTap.lsp + SPTap.dcl  (같은 폴더, APPLOAD 로 lsp 만 로드)
@@ -204,7 +205,7 @@
 ;;   레이어 02_CENTER / 03_HIDDEN 위에 도형 하나로 그린다. 색·선종류는 ByLayer(레이어 설정을 따름),
 ;;   선종류 축척(DXF 48) = *TAP-LTS*. 레이어가 없으면 명령 시작에 CENTER / HIDDEN 선종류로 만든다
 ;;   레이어를 만들지 못했으면 옛 방식(대시 조각 LINE)으로 그린다
-(setq *TAP-LTS* 0.03)
+(setq *TAP-LTS* 0.2)   ; v1.5 : 0.03 -> 0.2
 (setq *TAP-CTRLAYER* "02_CENTER")   ; 중심선 레이어 (색 ByLayer)
 (setq *TAP-HIDLAYER* "03_HIDDEN")   ; 은선 레이어 (색 ByLayer)
 
@@ -717,5 +718,5 @@
   (princ)
 )
 
-(princ "\nSPTap.lsp v1.4 로드 완료 - 명령어: SPTAP (나사 TAP류, View Type 미리보기)")
+(princ "\nSPTap.lsp v1.5 로드 완료 - 명령어: SPTAP (나사 TAP류, View Type 미리보기)")
 (princ)

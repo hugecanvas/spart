@@ -1,5 +1,5 @@
 ;;; ============================================================
-;;; SPGear.lsp  v1.3 - GEAR류(평기어, 간략도법) 표준부품 블록 생성기
+;;; SPGear.lsp  v1.4 - GEAR류(평기어, 간략도법) 표준부품 블록 생성기
 ;;; GstarCAD Mechanical 2026
 ;;;
 ;;; 명령어 : SPGEAR
@@ -21,6 +21,7 @@
 ;;;   가는 실선으로 (ISO 2203)
 ;;; v1.2 (2026-11-15) : View Type 대화상자 미리보기 (SPPreview.lsp)
 ;;;   v1.3 (2026-11-17) 은선·중심선을 대시 조각 대신 레이어 03_HIDDEN/02_CENTER 위 한 줄로 작도 (색·선종류 ByLayer, 선종류 축척 0.03)
+;;;   v1.4 (2026-12-29) 은선·중심선 선종류 축척 기본값 0.03 -> 0.2 (*GER-LTS*)
 ;;; ============================================================
 
 (vl-load-com)
@@ -105,7 +106,7 @@
 ;;   레이어 02_CENTER / 03_HIDDEN 위에 도형 하나로 그린다. 색·선종류는 ByLayer(레이어 설정을 따름),
 ;;   선종류 축척(DXF 48) = *GER-LTS*. 레이어가 없으면 명령 시작에 CENTER / HIDDEN 선종류로 만든다
 ;;   레이어를 만들지 못했으면 옛 방식(대시 조각 LINE)으로 그린다
-(setq *GER-LTS* 0.03)
+(setq *GER-LTS* 0.2)   ; v1.4 : 0.03 -> 0.2
 (setq *GER-CTRLAYER* "02_CENTER")   ; 중심선 레이어 (색 ByLayer)
 (setq *GER-HIDLAYER* "03_HIDDEN")   ; 은선 레이어 (색 ByLayer)
 
@@ -380,5 +381,5 @@
   )
   (GER:Restore) (princ)
 )
-(princ "\nSPGear.lsp v1.3 로드 완료 - 명령어: SPGEAR (GEAR류, View Type 미리보기)")
+(princ "\nSPGear.lsp v1.4 로드 완료 - 명령어: SPGEAR (GEAR류, View Type 미리보기)")
 (princ)
